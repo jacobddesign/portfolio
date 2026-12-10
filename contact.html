@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — Jacob Diebler</title>
+  <meta name="description" content="Start a project with Jacob Diebler: branding, merch, creative direction, photography and more.">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap">
+  <link rel="stylesheet" href="assets/styles.css">
+  <!-- apply saved light/dark choice before the page paints (no flash) -->
+  <script>try{if(localStorage.getItem("jd-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+</head>
+<body data-page="contact">
+  <main>
+    <section class="p-hero">
+      <div class="crumbs"><a href="index.html"><i class="ar ar-l" aria-hidden="true"></i>Home</a></div>
+      <h1 class="split">Contact</h1>
+    </section>
+
+    <section class="contact-grid">
+      <aside class="contact-info">
+        <p class="lead split">Tell me a bit about what you're building. I read every message and reply within two business days.</p>
+
+        <dl class="info-list reveal">
+          <div><dt>Email</dt><dd><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dieblerj@gmail.com" target="_blank" rel="noopener">dieblerj@gmail.com</a> <button class="mini" data-copy="dieblerj@gmail.com">Copy</button></dd></div>
+          <div><dt>Based in</dt><dd>Boone, North Carolina (working remotely too)</dd></div>
+          <div><dt>Social</dt><dd><a href="https://www.instagram.com/jacobddesign/" target="_blank" rel="noopener">Instagram<i class="ar ar-ne" aria-hidden="true"></i></a> · <a href="https://www.linkedin.com/in/jacob-diebler-85338929a/" target="_blank" rel="noopener">LinkedIn<i class="ar ar-ne" aria-hidden="true"></i></a></dd></div>
+          <div><dt>Good fit</dt><dd>Brand identities, merch, sports & social campaigns, packaging, photography</dd></div>
+        </dl>
+      </aside>
+
+      <form class="contact-form reveal" id="contact-form" novalidate>
+        <div class="field">
+          <label for="f-name">Your name *</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required placeholder="Jane Smith">
+        </div>
+        <div class="field">
+          <label for="f-email">Email *</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required placeholder="jane@company.com">
+        </div>
+        <div class="field">
+          <label for="f-company">Company / team</label>
+          <input id="f-company" name="company" type="text" autocomplete="organization" placeholder="Optional">
+        </div>
+
+        <fieldset class="field">
+          <legend>What do you need?</legend>
+          <div class="checks">
+            <label><input type="checkbox" name="type" value="Logos & Branding"><span>Logos &amp; Branding</span></label>
+            <label><input type="checkbox" name="type" value="Merch Design"><span>Merch Design</span></label>
+            <label><input type="checkbox" name="type" value="Creative Direction"><span>Creative Direction</span></label>
+            <label><input type="checkbox" name="type" value="Sports & Social"><span>Sports &amp; Social</span></label>
+            <label><input type="checkbox" name="type" value="Photography"><span>Photography</span></label>
+            <label><input type="checkbox" name="type" value="Music / Cover Art"><span>Music / Cover Art</span></label>
+            <label><input type="checkbox" name="type" value="Something else"><span>Something else</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="f-budget">Budget</label>
+            <select id="f-budget" name="budget">
+              <option value="">Select a range</option>
+              <option>Under $1k</option>
+              <option>$1k – $3k</option>
+              <option>$3k – $7k</option>
+              <option>$7k+</option>
+              <option>Not sure yet</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-timeline">Timeline</label>
+            <select id="f-timeline" name="timeline">
+              <option value="">Select a timeline</option>
+              <option>ASAP</option>
+              <option>Within a month</option>
+              <option>1 – 3 months</option>
+              <option>Flexible</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-message">Tell me about the project *</label>
+          <textarea id="f-message" name="message" rows="5" required placeholder="Goals, audience, deadlines, links you like…"></textarea>
+        </div>
+
+        <div class="form-foot">
+          <button class="pill solid send" type="submit">Send message <span class="dot"></span></button>
+          <p class="status" data-status role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="assets/shell.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects — Jacob Diebler</title>
+  <meta name="description" content="Selected and additional work by Jacob Diebler: branding, sports graphics, packaging, editorial, photography and more.">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap">
+  <link rel="stylesheet" href="assets/styles.css">
+  <!-- apply saved light/dark choice before the page paints (no flash) -->
+  <script>try{if(localStorage.getItem("jd-theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+</head>
+<body data-page="projects">
+  <main id="all-projects">
+    <section class="p-hero">
+      <div class="crumbs"><a href="index.html"><i class="ar ar-l" aria-hidden="true"></i>Home</a></div>
+      <h1 class="split">Projects</h1>
+    </section>
+
+    <section class="page-intro">
+      <p class="lead split">Brand identities, signing-day campaigns, packaging, editorial and everything in between. Filter by discipline, or scroll the full archive.</p>
+      <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+    </section>
+
+    <section id="featured-block">
+      <header class="g-head">
+        <h2 class="split">Featured</h2>
+        <p class="reveal">The projects I'm proudest of, each with full process, from first sketches to final files.</p>
+      </header>
+      <div class="projects" id="featured-grid"></div>
+    </section>
+
+    <section id="more-block" class="band">
+      <header class="g-head">
+        <h2 class="split">More Work</h2>
+        <p class="reveal">Smaller projects, personal work and experiments that don't make the home page.</p>
+      </header>
+      <ol class="more-list" id="more-list"></ol>
+    </section>
+  </main>
+
+  <script src="assets/shell.js"></script>
+  <script src="assets/data.js"></script>
+  <script src="assets/main.js"></script>
+</body>
+</html>
