@@ -136,7 +136,7 @@
   /* ---------- Reveal observer ---------- */
   const io = new IntersectionObserver((entries) => entries.forEach((en) => {
     if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-  }), { threshold: 0.15, rootMargin: "0px 0px -5% 0px" });
+  }), { threshold: 0, rootMargin: "0px 0px -40px 0px" });   // shows as soon as 40px of it is on screen, so a tall piece peeking in is never left blank
   const observe = () => {
     $$(".split:not([data-s])").forEach((el) => { el.dataset.s = 1; splitWords(el); io.observe(el); });
     $$(".chars:not([data-s])").forEach((el) => { el.dataset.s = 1; splitChars(el); io.observe(el); });
