@@ -300,7 +300,7 @@ window.PROJECTS.push(
   {
     slug: "cover-art", featured: false,
     title: "Cover Art", short: "Cover Art", category: "Music / Visual Identity", year: "2023 — Now",
-    role: "Designer", client: "Independent artists & personal releases", tools: "Photoshop, Illustrator",
+    role: "Designer", client: "Independent artists", tools: "Photoshop, Illustrator, After Effects",
     tags: ["Music"], tile: { tag: "Music", bg: "#4b2bd6" },
     cover: `${IMG}cover-art/cover-13.jpg`,
     lead: "Single, EP and album artwork, where the sound of a record sets the look before anything is designed.",
@@ -402,6 +402,25 @@ window.PROJECTS.push(
           ...g("books/homestead", ["photo-6018"], "full"),
           ...g("books/homestead", ["photo-6014", "photo-6015", "photo-6016"], "third"),
           ...g("books/homestead", ["covers"], "full"),   // front and back covers, combined into one photo
+        ],
+      },
+      {
+        slug: "open-this-wall", title: "Open This Wall", sub: "A risograph zine",
+        meta: [["Genre", "Zine"], ["Format", "Saddle stitch, 4.25 × 5.5 in"], ["Printing", "Risograph"], ["Pages", "20"]],
+        desc: "I based the zine on <em>open this wall</em> by Berlioz, pulling repeated phrases from his music that resonated with me and pairing them with emotionally charged colors taken from his album art. From there, I developed thumbnails and thought out how I would incorporate my own photography to capture personal, introspective moments that reflect these emotions and experiences.",
+        // cut from flat scans of the printed zine: front, inside cover and intro, one spread per ink colour in the
+        // story order of the thumbnails (and the all-pages photo), back
+        pages: ["front", "info-l", "info-r",
+          ...["red", "blue", "yellow", "green", "pink", "orange", "lightblue", "purple"].flatMap((c) => [`${c}-l`, `${c}-r`]),
+          "back"].map((n) => `${IMG}books/open-this-wall/${n}.jpg`),
+        allPages: `${IMG}books/open-this-wall/all-pages.jpg`,   // every spread laid out together, shown under the flip book
+        ratio: "758 / 1000",   // the page images (all cut to this exact shape, so a turning page matches the still one)
+        binding: "saddle",   // shelf mockup: thin stapled fold instead of a flat spine
+        spine: { color: "#e6e6e8", text: "open this wall" },
+        photosTitle: "Process", photosSub: "Sketches & printing",
+        photos: [
+          ...g("books/open-this-wall", ["photo-1569", "photo-1570"], "half"),
+          ...g("books/open-this-wall", ["photo-1583", "photo-1585", "photo-1591"], "third"),
         ],
       },
     ],

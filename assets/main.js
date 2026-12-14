@@ -613,6 +613,11 @@
             all.splice(n, 0, ph);   // book sections come before any gallery groups, so they take the next viewer slots
             return `<figure class="${ph.size} reveal" data-i="${n++}"><img src="${ph.src}" alt="${b.title}" loading="lazy"></figure>`;
           }).join("")}</div>`;
+    // one photo of every page laid out together, right under the flip book; it opens in the viewer like the rest
+    const allPagesHTML = (b) => {
+      all.splice(n, 0, { src: b.allPages });
+      return `<div class="gallery fb-all"><figure class="full reveal" data-i="${n++}"><img src="${b.allPages}" alt="${b.title}, every spread" loading="lazy"></figure></div>`;
+    };
     const carouselHTML = (list) => {
       const start = n;
       n += list.length;
@@ -627,7 +632,10 @@
     /* Shelf mockups. A closed softcover (same build as the book's own mockups) ... */
     const shelfBook = (b) => {
       const sp = b.spine || {};
-      return `<span class="bk" style="--spine:${sp.color || "#ddd"}">
+      // saddle stitch: a thin folded edge with staples, in the book's own page shape (no flat, titled spine)
+      return `<span class="bk${b.binding === "saddle" ? " bk-saddle" : ""}" style="--spine:${sp.color || "#ddd"}${b.binding === "saddle" ? `;aspect-ratio:${b.ratio}` : ""}">
+                ${b.binding === "saddle" ? `<span class="bk-p"><img src="${b.pages[2]}" alt="" draggable="false"></span>
+                <span class="bk-fi"><img src="${b.pages[1]}" alt="" draggable="false"></span>` : ""}
                 <span class="bk-f"><img src="${b.front || b.pages[0]}" alt="" draggable="false"></span>
                 <span class="bk-b"><img src="${b.back || b.pages[b.pages.length - 1]}" alt="" draggable="false"></span>
                 <span class="bk-s"><span>${sp.text || b.title}</span></span>
@@ -692,7 +700,7 @@
             <div class="b-meta reveal">${b.meta.map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join("")}</div>
             <p class="b-desc reveal">${b.desc}</p>
           </header>
-          ${b.pages ? `<div class="flipbook reveal" style="--ratio:${b.ratio || "4 / 5"};--blank:${b.blank || "#fff"}">
+          ${b.pages ? `<div class="flipbook reveal" style="--ratio:${b.ratio || "4 / 5"};--spread:${(b.ratio || "4 / 5").split("/").map(Number).reduce((w, h) => `${2 * w} / ${h}`)};--blank:${b.blank || "#fff"}">
             <div class="fb-book" tabindex="0" role="group" aria-roledescription="flip book" aria-label="${b.title}, click or use the arrow keys to turn pages" data-cursor="FLIP" data-at="start"
               data-pages="${JSON.stringify(b.pages).replace(/"/g, "&quot;")}" data-title="${b.title}">
               <div class="fb-page fb-l" hidden><img alt="" draggable="false"></div>
@@ -707,6 +715,7 @@
             </div>
             <input class="fb-scrub" type="range" min="0" max="${last}" step="1" value="0" aria-label="Jump through ${b.title}">
           </div>` : ""}
+          ${b.allPages ? allPagesHTML(b) : ""}
           ${b.panoramas ? panoramasHTML(b) : ""}
           ${b.photos ? photosHTML(b) : ""}
           ${b.mockups ? mockupsHTML(b) : ""}
@@ -876,7 +885,9 @@
         if (at === 0) return (count.textContent = "Cover");
         if (at === last) return (count.textContent = "Back cover");
         const l = num(pages[2 * at - 1]), r = num(pages[2 * at]);
-        count.textContent = l && r ? `pp. ${+l}–${+r}` : `p. ${+(l || r) || ""}`.trim() || "Inside cover";
+        // books whose page files carry no page numbers (Open This Wall: named by ink colour) count spreads instead
+        count.textContent = !pages.some((pg) => num(pg)) ? `Spread ${at} of ${last - 1}`
+          : l && r ? `pp. ${+l}–${+r}` : `p. ${+(l || r) || ""}`.trim() || "Inside cover";
       };
       const settle = () => {
         paint(L, 2 * at - 1, "left");

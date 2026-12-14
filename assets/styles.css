@@ -858,7 +858,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 }
 
 .flipbook { margin-top: clamp(36px, 5vw, 72px); display: grid; justify-items: center; gap: 22px; perspective: 2600px; }
-.fb-book { position: relative; width: min(100%, 1120px, 120vh); aspect-ratio: 8 / 5; transform-style: preserve-3d;
+.fb-book { position: relative; width: min(100%, 1120px, 120vh); aspect-ratio: var(--spread, 8 / 5);  /* two pages of the book's own shape */ transform-style: preserve-3d;
   transition: transform .9s cubic-bezier(.645, .045, .355, 1); cursor: pointer; outline: none; }
 .fb-book[data-at="start"] { transform: translateX(-25%); }
 .fb-book[data-at="end"] { transform: translateX(25%); }
@@ -1324,3 +1324,40 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
    as the write-up sits above it */
 .book-proj.p-headonly { padding-bottom: 0; }
 .book-proj.p-headonly + .gallery-group { padding-top: calc(36px + clamp(16px, 1.6vw, 24px)); }
+/* viewer: the picture (or motion cover) is pinned to the space between the top and bottom bars and
+   shrunk to fit it whole, centred. A plain max-height: 100% can't do this, because the stage's height
+   isn't fixed, so tall posters ran off the bottom of the screen */
+.lightbox .lb-stage { position: relative; }
+.lightbox .lb-stage > img, .lightbox .lb-stage > video {
+  position: absolute; inset: 0; margin: auto; width: auto; height: auto;
+  max-width: calc(100% - 2 * var(--gutter)); max-height: 100%; object-fit: contain; }
+.lightbox .lb-stage > video { width: min(calc(100% - 2 * var(--gutter)), 720px); }
+/* Open This Wall: the all-pages photo sits right under the flip book's controls */
+.fb-all { margin-top: clamp(30px, 4vw, 60px); }
+/* saddle-stitched books (Open This Wall) on the shelf: a few sheets folded in half, so the "spine" is just the
+   rounded fold of the cover, a sliver thick, with the two staples showing through it */
+.shelf-stage .bk.bk-saddle { --t: 1.5cqh; }
+/* the fold: darker at both edges and lit along the crease, so it reads as rounded */
+.bk-saddle .bk-s { background: linear-gradient(to right, #9d9da1, #d2d2d5 22%, #f6f6f8 50%, #d2d2d5 78%, #a4a4a8); }
+.bk-saddle .bk-s span { display: none; }
+/* two staples, at one third and two thirds of the height, each a little raised metal bar with a shadow under it */
+.bk-saddle .bk-s::before, .bk-saddle .bk-s::after { content: ""; position: absolute; left: 26%; width: 48%; height: 10%;
+  border-radius: 2px; background: linear-gradient(to right, #6f7176, #e4e5e8 45%, #b9bbbf 60%, #6f7176);
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.35), 0 1px 1px rgba(0,0,0,.35); }
+.bk-saddle .bk-s::before { top: calc(100% / 3 - 5%); }
+.bk-saddle .bk-s::after { top: calc(200% / 3 - 5%); }
+.bk-saddle .bk-f::before, .bk-saddle .bk-b::before { display: none; }   /* no hinge crease: the cover just folds */
+.bk-saddle .bk-e-r, .bk-saddle .bk-e-t, .bk-saddle .bk-e-bt { background: repeating-linear-gradient(to bottom, #f4f4f5 0 1px, #dcdcde 1px 2px); }
+/* …and its front cover lifted a few degrees off the fold, showing the first page under it and the inside of the cover */
+.bk-saddle { --open: -13deg; }
+.bk-saddle .bk-f, .bk-saddle .bk-fi { transform-origin: left center; }
+.bk-saddle .bk-f { transform: translateZ(calc(var(--t) / 2)) rotateY(var(--open)); }
+.shelf-stage .bk-saddle > .bk-fi { inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transform: translateZ(calc(var(--t) / 2)) rotateY(var(--open)) translateX(100%) rotateY(180deg); }
+.shelf-stage .bk-saddle > .bk-p { inset: 0; transform: translateZ(calc(var(--t) / 2 - .5px)); }
+.bk-saddle .bk-p::after { content: ""; position: absolute; inset: 0;   /* shade cast by the lifted cover, deepest at the fold */
+  background: linear-gradient(to right, rgba(0,0,0,.28), rgba(0,0,0,.08) 40%, rgba(0,0,0,0) 75%); }
+.bk-saddle .bk-fi::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.12); }
+/* the open cover turns --open toward the viewer, so the body turns the same amount the other way: the cover then
+   sits at exactly the angle of the other books on the shelf */
+.shelf-stage .bk.bk-saddle { transform: rotateX(var(--rx, -8deg)) rotateY(calc(var(--ry, 32deg) - var(--open))); }
