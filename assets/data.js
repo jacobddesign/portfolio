@@ -306,8 +306,10 @@ window.PROJECTS.push(
     lead: "Single, EP and album artwork, where the sound of a record sets the look before anything is designed.",
     challenge: "Every release has a few seconds in a scrolling feed to say what it sounds like, at the size of a thumbnail.",
     approach: "I start from the music: the mood, the artist and the title. Then I build one strong image around it, from photo collage and texture to type-led layouts, and test that it still reads small.",
+    // page head in the same format as a single book (title, write-up, details bar); no overview block
+    head: { title: "Cover Art", sub: "and posters", desc: "Single, EP and album artwork, where the sound of a record sets the look before anything is designed. Covers and posters, still and in motion, arranged from white through the colour wheel to black." },
     groups: [
-      { title: "Covers", sub: "and posters", desc: "Covers and posters, still and in motion, arranged from white through the colour wheel to black.", masonry: true,
+      { title: "Covers", sub: "and posters", noHead: true, masonry: true,
         // [cover number, height / width], in colour order: white, red, orange, yellow, green, blue,
         // purple, black. Reorder here to rearrange the wall.
         // "m3" = motion cover 3 (assets/video/cover-art/motion-3.mp4), plays on its own.

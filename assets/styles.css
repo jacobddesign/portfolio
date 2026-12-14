@@ -1320,3 +1320,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .p-overview .p-cover.p-flip { background: #c20e12; container-type: normal; }
 .p-flip .pf-stage { width: var(--sw, 100%); }
 .p-flip .pf-book { perspective: calc(var(--sw, 1000px) * 1.6); }
+/* a project with a book-style head (Cover Art): the work starts the same distance below the details bar
+   as the write-up sits above it */
+.book-proj.p-headonly { padding-bottom: 0; }
+.book-proj.p-headonly + .gallery-group { padding-top: calc(36px + clamp(16px, 1.6vw, 24px)); }

@@ -673,7 +673,7 @@
         <div class="crumbs">${openBook >= 0
           ? `<a href="project.html?p=${p.slug}"><i class="ar ar-l" aria-hidden="true"></i>All ${p.title}</a>`
           : `<a href="projects.html"><i class="ar ar-l" aria-hidden="true"></i>All Projects</a>`}</div>
-        ${openBook >= 0 ? "" /* a single book has its own title and details below */ : `
+        ${openBook >= 0 || p.head ? "" /* a single book, or a project with a book-style head, has its title and details below */ : `
         <h1 class="split">${p.title}</h1>
         ${p.books ? "" : `<div class="p-meta reveal">
           <div><span>Client</span><span>${p.client}</span></div>
@@ -712,7 +712,14 @@
           ${b.mockups ? mockupsHTML(b) : ""}
           ${b.chapter ? chapterHTML(b) : ""}
         </section>`;
-      }).join("") : `
+      }).join("") : p.head ? `
+      <section class="book-proj p-headonly">
+        <header class="b-head">
+          <h2 class="split">${p.head.title}${p.head.sub ? `<span class="sub">${p.head.sub}</span>` : ""}</h2>
+          <div class="b-meta reveal">${[["Client", p.client], ["Role", p.role], ["Year", p.year], ["Tools", p.tools]].map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join("")}</div>
+          <p class="b-desc reveal">${p.head.desc}</p>
+        </header>
+      </section>` : `
       <section class="p-overview">
         ${p.cover && p.coverBlock
           ? `<div class="p-cover vec cover-block reveal" data-vec="${p.cover}" data-anim="${p.coverAnim || "ink"}" style="--block:${p.coverBlock};--w:${p.coverW || "28%"}" role="img" aria-label="${p.title} logo"></div>`
@@ -747,7 +754,7 @@
       </section>`}
       ${p.groups.map((gr) => `
         <section class="gallery-group${gr.caption ? " g-captioned" : ""}">
-          ${gr.caption ? "" : `<header class="g-head">
+          ${gr.caption || gr.noHead ? "" : `<header class="g-head">
             <h2 class="split">${gr.title}${gr.sub ? `<span class="sub">${gr.sub}</span>` : ""}</h2>
             ${gr.desc ? `<p class="reveal">${gr.desc}</p>` : ""}
           </header>`}
