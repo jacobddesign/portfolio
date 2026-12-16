@@ -1621,3 +1621,18 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 @media (max-width: 760px) { .filters { flex-direction: row; } .chip-row { display: contents; } }
 /* phones: slightly smaller chips so the next one peeks in at the edge, showing the row scrolls */
 @media (max-width: 760px) { .filters .chip { font-size: 13px; padding: 6px 12px; } .filters { gap: 6px; } }
+/* phones: the overview cover takes its height from its 4:3 shape. Safari drops that shape when the grid
+   stretches the box, and covers built only from layered images collapsed to nothing, so it is not stretched */
+@media (max-width: 700px) { .p-overview .p-cover { align-self: start; height: auto; width: 100%; } }
+/* phones: Boone Native Gardens before PBC, so the two white tiles (Nike Mind, PBC) are not back to back */
+@media (max-width: 640px) {
+  .projects > .tile[href$="p=boone-native-gardens"] { order: 1; }
+  .projects > .tile[href$="p=pbc-design-build"] { order: 2; }
+}
+/* phones: a captioned row of three shows the first image full width and the other two side by side,
+   instead of two side by side and the third alone at half width (NSD Explored Patchwork) */
+@media (max-width: 760px) { .g-captioned .gallery .fit:first-child:nth-last-child(3) { flex: 0 0 100% !important; width: 100%; } }
+/* phones: two half-width phone mockups stay side by side, rather than each filling a tall grey panel */
+@media (max-width: 760px) { .gallery .ig.half { width: calc((100% - 12px) / 2); } }
+/* ...and the two beneath share one height, each as wide as its shape needs */
+@media (max-width: 760px) { .g-captioned .gallery .fit:first-child:nth-last-child(3) ~ .fit { flex: var(--f) 1 0 !important; width: 0; } }

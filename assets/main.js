@@ -842,7 +842,7 @@
           ${gr.carousel ? carouselHTML(gr.carousel) : ""}
           <div class="gallery${gr.masonry ? " masonry" : ""}${gr.joined ? " joined" : ""}${+gr.masonry > 1 ? `" data-cols="${gr.masonry}` : ""}${gr.seamless ? " seamless" : ""}">
             ${gr.items.map((it) => it.fold ? foldHTML(it) : it.laser ? laserHTML(it) : it.tweets ? tweetsHTML(it) : it.igwall ? igWallHTML(it) : it.insta ? instaHTML(it) : it.li ? liHTML(it) : it.swatches ? swatchHTML(it) : it.compare ? compareHTML(it) : it.vector ? `<figure class="${it.size} vec${it.kind ? ` vec-${it.kind}` : ""}${it.bg ? ` bg-${it.bg}` : ""}${it.panel ? " vec-panel" : ""} reveal" data-vec="${it.vector}" style="--w:${it.w || 60}%" role="img" aria-label="${p.title}"></figure>` : it.video ? `<figure class="${it.size} motion reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}><video data-src="${it.video}" poster="${it.video.replace(/\.mp4$/, ".jpg")}" muted loop playsinline preload="none" aria-label="${p.title}, motion cover"></video></figure>`
-              : `<figure class="${it.size}${it.float ? " float" : ""} reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}${it.flex ? ` style="flex:${it.flex} 1 0;aspect-ratio:${it.flex}"` : ""}>${it.msrc ? `<picture><source media="(max-width: 700px)" srcset="${it.msrc}">` : ""}<img src="${it.src}" alt="${it.cap || p.title}" loading="lazy">${it.msrc ? "</picture>" : ""}</figure>`).join("")}
+              : `<figure class="${it.size}${it.float ? " float" : ""} reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}${it.flex ? ` style="flex:${it.flex} 1 0;--f:${it.flex};aspect-ratio:${it.flex}"` : ""}>${it.msrc ? `<picture><source media="(max-width: 700px)" srcset="${it.msrc}">` : ""}<img src="${it.src}" alt="${it.cap || p.title}" loading="lazy">${it.msrc ? "</picture>" : ""}</figure>`).join("")}
           </div>
           ${gr.caption ? `<p class="g-cap reveal"><b>${gr.title}</b> <span>${gr.desc || ""}</span></p>` : ""}
         </section>`).join("")}
@@ -1347,11 +1347,12 @@
     $$(".carousel", proj).forEach((wrap) => {
       const track = $(".c-track", wrap);
       let x = 0, vel = 0, half = 0, hover = false, dragging = false, moved = 0, lastX = 0;
-      const auto = reduce ? 0 : 0.6;               // px per frame when idle
+      const touch = matchMedia("(hover: none)").matches;
+      const auto = reduce ? 0 : touch ? 1.4 : 0.6;   // px per frame when idle; faster on phones, where the screen is narrow
       const measure = () => (half = track.scrollWidth / 2);
       measure(); addEventListener("resize", measure);
       $$("img", track).forEach((im) => im.addEventListener("load", measure));
-      wrap.addEventListener("mouseenter", () => (hover = true));
+      wrap.addEventListener("mouseenter", () => (hover = !touch));
       wrap.addEventListener("mouseleave", () => (hover = false));
       wrap.addEventListener("pointerdown", (e) => { dragging = true; moved = 0; lastX = e.clientX; vel = 0; wrap.setPointerCapture(e.pointerId); wrap.classList.add("grabbing"); });
       wrap.addEventListener("pointermove", (e) => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; x += dx; vel = dx; moved += Math.abs(dx); });
