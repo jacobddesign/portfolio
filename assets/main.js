@@ -847,7 +847,7 @@ document.title = `${p.title} — Jacob Diebler, Graphic Designer`;
         </div>
       </section>`}
       ${p.groups.map((gr) => `
-        <section class="gallery-group${gr.framed ? " g-framed" : ""}${gr.caption ? " g-captioned" : ""}${gr.small ? " g-small" : ""}${gr.cont ? " g-cont" : ""}">
+        <section class="gallery-group${gr.framed ? " g-framed" : ""}${gr.pair ? " g-pair" : ""}${gr.row ? " g-row" : ""}${gr.caption ? " g-captioned" : ""}${gr.small ? " g-small" : ""}${gr.cont ? " g-cont" : ""}">
           ${gr.caption || gr.noHead || gr.cont ? "" : `<header class="g-head">
             <h2 class="split${gr.inline ? " h-inline" : ""}">${gr.title}${gr.inline && gr.sub ? " " : ""}${gr.sub ? `<span class="sub">${gr.sub}</span>` : ""}</h2>
             ${gr.desc ? `<p class="reveal">${gr.desc}</p>` : ""}

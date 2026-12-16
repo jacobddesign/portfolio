@@ -1636,3 +1636,8 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 @media (max-width: 760px) { .gallery .ig.half { width: calc((100% - 12px) / 2); } }
 /* ...and the two beneath share one height, each as wide as its shape needs */
 @media (max-width: 760px) { .g-captioned .gallery .fit:first-child:nth-last-child(3) ~ .fit { flex: var(--f) 1 0 !important; width: 0; } }
+/* phones: a group marked pair keeps its two half-width images side by side (The Collective covers) */
+@media (max-width: 760px) { .g-pair .gallery .half { width: calc((100% - 12px) / 2); } }
+@media (max-width: 760px) { .g-pair .gallery .half img { width: 100%; height: auto; aspect-ratio: 680 / 881; object-fit: cover; object-position: 50% 50%; } }
+/* phones: a group marked row keeps its images on one line, sharing one height (Boone main sign, parking, restroom) */
+@media (max-width: 760px) { .g-row .gallery { flex-wrap: nowrap; } .g-row .gallery .fit { flex: var(--f) 1 0 !important; width: 0; } }
