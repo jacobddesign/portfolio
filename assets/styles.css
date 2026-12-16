@@ -1583,3 +1583,41 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 
 /* viewer caption (Logo Archive): small, under the image */
 .lightbox .lb-cap { margin: 0; padding: 0 var(--gutter) 6px; text-align: center; font-size: 14px; color: var(--text-2, #cfcfcf); }
+
+/* ================= Phone revisions ================= */
+@media (max-width: 760px) {
+  /* menu: a little smaller */
+  .menu-links a { font-size: 11vw; }
+  /* filter chips: one row that scrolls sideways, running to the screen edge */
+  .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters .chip { flex: 0 0 auto; }
+  /* name: more room under the nav */
+  .hero h1 { padding-top: calc(var(--nav-h) + 22px); }
+  /* award pop-up: the image sits above the text, whole, without covering it */
+  .am-panel { display: block; }
+  .am-img { aspect-ratio: auto; }
+  .am-img img { width: 100%; height: auto; max-height: 52vh; object-fit: contain; }
+  .am-video video { max-height: 52vh; }
+  /* Nike Mind palette: short swatches, two across */
+  .swatches .sw, .swatches > .sw:nth-child(7):last-child { aspect-ratio: auto; min-height: 84px; padding: 10px 12px; gap: 10px; }
+  .swatches .sw b { font-size: 15px; }
+  .swatches .sw span { font-size: 9.5px; }
+  /* Nike Mind laser row: the three tags side by side under the laser */
+  .gallery:has(> .laser) > .fit:not(.laser) { flex: 0 0 calc((100% - 24px) / 3) !important; width: calc((100% - 24px) / 3); }
+}
+/* touch screens: project tiles show their title only while a finger is on them, with no button */
+@media (hover: none) {
+  .tile .veil { opacity: 0; transition: opacity .2s ease; }
+  .tile:active .veil { opacity: 1; }
+  .tile .veil .pill { display: none; }
+}
+/* filters: rows of four. Above phone size the column widens to fit a whole row, so a chip never drops onto its own line */
+.chip-row { display: flex; gap: 8px; flex-wrap: nowrap; }
+.filters { flex-direction: column; }
+.filters .chip { white-space: nowrap; }
+@media (min-width: 761px) { .page-intro:has(> .filters) { grid-template-columns: minmax(0, 1.35fr) max-content; } }
+@media (max-width: 760px) { .filters { flex-direction: row; } .chip-row { display: contents; } }
+/* phones: slightly smaller chips so the next one peeks in at the edge, showing the row scrolls */
+@media (max-width: 760px) { .filters .chip { font-size: 13px; padding: 6px 12px; } .filters { gap: 6px; } }

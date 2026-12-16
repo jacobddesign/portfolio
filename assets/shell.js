@@ -65,3 +65,6 @@
   const main = document.querySelector("main");
   (main || document.body).insertAdjacentHTML(main ? "afterend" : "beforeend", footer);
 })();
+
+// iPhones only apply :active styles (the tile overlay while a finger is down) when a touch listener exists
+document.addEventListener("touchstart", () => {}, { passive: true });

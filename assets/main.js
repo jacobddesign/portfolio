@@ -220,8 +220,11 @@
   if (allWrap) {
     const featured = P.filter((p) => p.featured), more = P.filter((p) => !p.featured).sort((x, y) => (x.order || 99) - (y.order || 99));
     const tags = [...new Set(P.flatMap((p) => p.tags || []))];
-    $("#filters").innerHTML = ["All", ...tags].map((t, i) =>
-      `<button class="chip" data-filter="${t}" aria-pressed="${i === 0}">${t}<sup>${t === "All" ? P.length : P.filter((p) => (p.tags || []).includes(t)).length}</sup></button>`).join("");
+    // chips go in rows of four, so they always stack 4 + 4 above phone size
+    const chips = ["All", ...tags].map((t, i) =>
+      `<button class="chip" data-filter="${t}" aria-pressed="${i === 0}">${t}<sup>${t === "All" ? P.length : P.filter((p) => (p.tags || []).includes(t)).length}</sup></button>`);
+    $("#filters").innerHTML = chips.reduce((rows, c, i) => (i % 4 ? rows[rows.length - 1].push(c) : rows.push([c]), rows), [])
+      .map((r) => `<div class="chip-row">${r.join("")}</div>`).join("");
     $("#featured-grid").innerHTML = featured.map(tileHTML).join("");
     // white line icons for the More Work rows (24px grid, drawn with currentColor)
     const ICONS = {
@@ -838,7 +841,7 @@
           </header>`}
           ${gr.carousel ? carouselHTML(gr.carousel) : ""}
           <div class="gallery${gr.masonry ? " masonry" : ""}${gr.joined ? " joined" : ""}${+gr.masonry > 1 ? `" data-cols="${gr.masonry}` : ""}${gr.seamless ? " seamless" : ""}">
-            ${gr.items.map((it) => it.fold ? foldHTML(it) : it.laser ? laserHTML(it) : it.tweets ? tweetsHTML(it) : it.igwall ? igWallHTML(it) : it.insta ? instaHTML(it) : it.li ? liHTML(it) : it.swatches ? swatchHTML(it) : it.compare ? compareHTML(it) : it.vector ? `<figure class="${it.size} vec${it.kind ? ` vec-${it.kind}` : ""}${it.bg ? ` bg-${it.bg}` : ""}${it.panel ? " vec-panel" : ""} reveal" data-vec="${it.vector}" style="--w:${it.w || 60}%" role="img" aria-label="${p.title}"></figure>` : it.video ? `<figure class="${it.size} motion reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}><video data-src="${it.video}" muted loop playsinline preload="none" aria-label="${p.title}, motion cover"></video></figure>`
+            ${gr.items.map((it) => it.fold ? foldHTML(it) : it.laser ? laserHTML(it) : it.tweets ? tweetsHTML(it) : it.igwall ? igWallHTML(it) : it.insta ? instaHTML(it) : it.li ? liHTML(it) : it.swatches ? swatchHTML(it) : it.compare ? compareHTML(it) : it.vector ? `<figure class="${it.size} vec${it.kind ? ` vec-${it.kind}` : ""}${it.bg ? ` bg-${it.bg}` : ""}${it.panel ? " vec-panel" : ""} reveal" data-vec="${it.vector}" style="--w:${it.w || 60}%" role="img" aria-label="${p.title}"></figure>` : it.video ? `<figure class="${it.size} motion reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}><video data-src="${it.video}" poster="${it.video.replace(/\.mp4$/, ".jpg")}" muted loop playsinline preload="none" aria-label="${p.title}, motion cover"></video></figure>`
               : `<figure class="${it.size}${it.float ? " float" : ""} reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}${it.flex ? ` style="flex:${it.flex} 1 0;aspect-ratio:${it.flex}"` : ""}>${it.msrc ? `<picture><source media="(max-width: 700px)" srcset="${it.msrc}">` : ""}<img src="${it.src}" alt="${it.cap || p.title}" loading="lazy">${it.msrc ? "</picture>" : ""}</figure>`).join("")}
           </div>
           ${gr.caption ? `<p class="g-cap reveal"><b>${gr.title}</b> <span>${gr.desc || ""}</span></p>` : ""}
@@ -1150,7 +1153,7 @@
         if (!v._on) return v.pause();
         if (!reduce) load(v).then(() => v._on && v.play().catch(() => {}));
       }), { threshold: 0.1 });
-      vids.forEach((v) => { near.observe(v); onScreen.observe(v); });
+      vids.forEach((v) => { v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute("webkit-playsinline", ""); near.observe(v); onScreen.observe(v); });
     }
 
     // place brand vectors inline so CSS can recolor them for dark / light mode
