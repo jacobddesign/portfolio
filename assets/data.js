@@ -9,6 +9,7 @@ const VID = "assets/video/";
 const g = (dir, files, size = "third") => files.map((f) => ({ src: `${IMG}${dir}/${f}.jpg`, size }));
 // Nike Mind: one row of images all at the same height ([file, width / height])
 const bRow = (list) => list.map(([f, ar]) => ({ src: `${IMG}boone-gardens/${f}.jpg`, size: "fit", flex: ar }));
+const phRow = (dir, list) => list.map(([f, ar]) => ({ src: `${IMG}photography/${dir}/${f}.jpg`, size: "fit", flex: ar }));
 const nikeRow = (list) => list.map(([f, ar]) => ({ src: `${IMG}nike-mind/${f}.jpg`, size: "fit", flex: ar }));
 // Transparent PNG cards that scroll in a looping carousel
 // height / width of each image, for the masonry layout
@@ -16,8 +17,8 @@ const withAr = (items, ratios) => items.map((it, i) => ({ ...it, ar: ratios[i] }
 const cards = (dir, files) => files.map((f) => ({ src: `${IMG}${dir}/${f}.png` }));
 // Vector (SVG) images, e.g. logo panels built from the brand files
 const svg = (dir, files, size = "third") => files.map((f) => ({ src: `${IMG}${dir}/${f}.svg`, size }));
-// Theme-aware vectors: placed straight into the page so the site recolours them.
-// kind: "type" = no background on either theme (colours set by CSS).
+// Theme-aware vectors: placed straight into the page so the site recolors them.
+// kind: "type" = no background on either theme (colors set by CSS).
 // bg: the artwork's original background ("dark" or "light"). It is dropped (outline only) on the matching site
 // theme and kept on the other. panel: true = centre the artwork in a 3:2 panel (w = its width).
 const vec = (dir, files, size, opts = {}) => files.map((f) => ({ vector: `${IMG}${dir}/${f}.svg`, size, ...opts }));
@@ -125,7 +126,7 @@ window.PROJECTS = [
     category: "Packaging / Concept",
     year: "2026",
     role: "Packaging & Visual Identity",
-    client: "Concept — Nike Mind",
+    client: "Nike (Concept)",
     tools: "Illustrator, Photoshop, InDesign",
     cover: `${IMG}nike-mind/cover.jpg`,   // box-1775 cropped in to the three boxes (used where a photo is needed)
     // overview cover: the lid artwork on white, its rectangles sliding in from every side to make the design.
@@ -141,27 +142,26 @@ window.PROJECTS = [
     challenge:
       "Nike Mind is about the athlete's head, not just their feet. The box needed to show an invisible state of mind and still read instantly as Nike.",
     approach:
-      "I started from the shoe itself: its colours, the glowing nodes on the sole and the vertical swoosh. After sketching box and ad ideas and testing four poster directions, I built three boxes around heat-map gradients and a stark black-and-white type grid, then printed, cut and assembled them by hand, with a laser-cut size tag to match.",
+      "I started from the shoe itself (its colors, the glowing nodes on the sole and the vertical swoosh) and from Japanese postmodern graphic design, which I studied in my graphic design history class. The nodes also echo shiatsu, the Japanese practice of pressing on points of the body. After sketching box and ad ideas and testing four poster directions, I built three boxes around heat-map gradients and a stark black-and-white type grid, then printed, cut and assembled them by hand, with a laser-cut size tag to match.",
     // rows of images at one height: [file, width / height]
     groups: [
-      { title: "Research", sub: "Colour, type & mood", desc: "Nike Mind's own cues set the direction: the shoe's sail, grey, crimson and black, the glowing orange nodes on its sole, a vertical swoosh and heat-map gradients. A mood board of neuroscience and sports imagery set the tone.",
-        items: nikeRow([["moodboard", 1.769]]) },
-      { cont: true, items: nikeRow([["color-study", 0.647], ["type-study", 0.647]]) },
-      { cont: true, items: [{ size: "full", swatches: [{ name: "Sail", hex: "#F9F3EA" }, { name: "Smoke", hex: "#D2D5D3" }, { name: "Hyper Crimson", hex: "#EF416A" }, { name: "Node Orange", hex: "#F26A51" }, { name: "Royal", hex: "#2E3192" }, { name: "Black", hex: "#1B1B1D" }] }] },
-      { title: "Sketches", sub: "Boxes & ads", desc: "Thumbnails for the box top and sides, and a page of ad concepts, drawn before anything went digital.",
-        items: nikeRow([["sketch-box", 0.671], ["sketch-ads", 0.875]]) },
+      { title: "Research", sub: "Color, type & mood", small: true, desc: "Nike Mind's own cues set the direction: the shoe's sail, grey, crimson and black, the glowing orange nodes on its sole, a vertical swoosh and heat-map gradients. A mood board of neuroscience and sports imagery set the tone.",
+        items: nikeRow([["moodboard", 1.769], ["color-study", 0.647], ["type-study", 0.647]]) },   // reference material, so one compact row
+      { cont: true, items: [{ size: "full", swatches: [{ name: "Paper", hex: "#FAFAFA" }, { name: "Mint", hex: "#C4ECDB" }, { name: "Amber", hex: "#E5A350" }, { name: "Node Orange", hex: "#E76C30" }, { name: "Heat Coral", hex: "#DF4960" }, { name: "Plum", hex: "#803569" }, { name: "Ink", hex: "#141414" }] }] },   // sampled from the final box print files
+      { title: "Sketches", desc: "Thumbnails for the box top and sides, and a page of ad concepts, drawn before anything went digital.",
+        items: [{ src: `${IMG}nike-mind/sketches.jpg`, size: "full" }] },   // box and ad pages side by side as one sheet
       { title: "Ad Directions",
         caption: true,   // a small caption under the row, part of Sketches (as Explored Patchwork on App State)
-        desc: "Four poster directions for the launch: blurred sensory nodes, a hollow swoosh, a thermal spectrum and a brain-scan gradient. Their heat-map colour carried through to the boxes.",
+        desc: "Four poster directions for the launch: blurred sensory nodes, a hollow swoosh, a thermal spectrum and a brain-scan gradient. Their heat-map color carried through to the boxes.",
         items: nikeRow([["ad-dot", 1.486], ["ad-hollow", 1.486], ["ad-thermal", 1.486], ["ad-gradient", 1.486]]) },
-      { title: "Prototyping", sub: "Print, cut, fold", desc: "The dielines printed at full size, then cut, scored and folded into working boxes to test how the artwork wraps every edge.",
+      { title: "Prototyping", sub: "Print, cut, fold", desc: "The dielines printed at a smaller scale, then cut, scored and folded into mini prototype boxes to test how the artwork wraps every edge.",
         items: nikeRow([["box-1773", 0.75], ["box-1774", 1.5]]) },
       { cont: true, items: nikeRow([["box-1778", 0.909], ["box-1777", 0.909]]) },
-      { title: "Hang Tag", sub: "Laser-cut size label", desc: "A size tag in the style of a Nike box label (barcode, sizes and colourway) cut on a laser cutter to go with the boxes.",
+      { title: "Laser-Cut Size Label", desc: "A size tag in the style of a Nike box label (barcode, sizes and colorway) cut on a laser cutter to go with the boxes.",
         // the label artwork engraved into brushed silver by a scanning laser, as it was cut
         items: [{ laser: `${IMG}nike-mind/tag.jpg`, size: "fit", flex: 1.75, ar: 1050 / 600 }, ...nikeRow([["tag-1813", 0.75], ["tag-1814", 0.75], ["tag-1816", 0.75]])] },
       // the dieline, flat as printed, folds into the finished box as the page scrolls (3D, built from the face artwork in img/nike-mind/fold)
-      { title: "The Final Design", sub: "Folded", desc: "Each face is its own composition (wordmark, NMSD monogram, size label, 001) so the box reads from any angle on a shelf. The printed dieline folds itself into the box; once it closes, drag to turn it all the way round.",
+      { title: "The Final Design", desc: "Each face is its own composition (wordmark, NMSD monogram, size label, 001) so the box reads from any angle on a shelf. The printed dieline folds itself into the box; once it closes, drag to turn it all the way round.",
         items: [{ size: "full", fold: `${IMG}nike-mind/fold/` }] },
       { cont: true, items: [{ src: `${IMG}nike-mind/render.jpg`, size: "full" }] },
     ],
@@ -177,28 +177,32 @@ window.PROJECTS = [
     tools: "Illustrator, InDesign, Photoshop",
     // the seed packets lifted onto the brand's orange; the image sits whole on an orange field
     cover: `${IMG}boone-gardens/cover.jpg`, coverFill: "#d46142",
+    // zoomed in on the packets, which drop onto the orange like the NSD patches do
+    coverPieces: { label: "two Bee Balm seed packets dropping onto orange", bg: "#d46142", plate: `${IMG}boone-gardens/cover-plate.jpg`, pieces: [
+      { src: `${IMG}boone-gardens/cover-packets.png`, origin: "50% 50%" },
+    ] },
 
     thumb: `${IMG}boone-gardens/tile.jpg`,
     lead:
-      "A rebrand pitch for a native-plant garden in Boone, NC. Nick Capelle designed the identity; I carried it into everything a visitor touches, from the roadside sign to the seed packet.",
+      "A rebrand pitch for a native-plant garden in Boone, NC. Nick Capelle designed the identity; I carried it into everything a visitor interacts with, from the roadside sign to the seed packet.",
     challenge:
       "The garden's old look didn't match its mission. The new identity had to work across wayfinding outdoors, retail, print and screens, and stay approachable for families.",
     approach:
-      "I built the applications on Nick's modular colour grid: each of the garden's areas takes a colour from the palette, so signs, packets, print and the website all speak the same language.",
+      "I built the applications on Nick's modular color grid: each of the garden's areas takes a color from the palette, so signs, packets, print and the website all speak the same language.",
     groups: [
-      { title: "The Brand", sub: "by Nick Capelle", small: true,
-        desc: "A bee-balm mark, two secondary flower shapes for the grid, RL Sace with Gyst for the wordmark, and a six-colour palette. Identity by Nick Capelle; everything below is my work.",
+      { title: "The Brand", small: true,
+        desc: "A bee-balm mark, two secondary flower shapes for the grid, RL Sace with Gyst for the wordmark, and a six-color palette. Identity by Nick Capelle; everything below is my work.",
         items: bRow([["brand-logo", 1.546], ["brand-secondary", 1.546], ["brand-type", 1.546], ["brand-palette", 1.546]]) },
-      { title: "Wayfinding", sub: "& Signage", desc: "The main gate sign, a colour-keyed directory map, and parking, restroom and plant signs. Each garden area keeps its palette colour from the map to the sign beside the bed.",
-        items: bRow([["boonegardensmainsign", 1.333]]) },
-      { cont: true, items: bRow([["boonegardensdirectory", 1.273], ["outdoor-banner-mockup-set-2", 1.5]]) },
-      { cont: true, items: bRow([["boonenativegardensparking", 0.8], ["boonegardensinformationalsign1", 0.8], ["smallsign", 0.667], ["bathroom-gardens", 1.333]]) },
-      { title: "Seed Packets", sub: "Retail", desc: "A series of native-seed packets for the garden shop. The species name leads; the colour band follows the flower, and the back carries care notes and a botanical illustration.",
+      { title: "Wayfinding", sub: "& Signage", inline: true, desc: "The main gate sign, a color-keyed directory map, and parking, restroom and plant signs. Each garden area keeps its palette color from the map to the sign beside the bed.",
+        items: bRow([["boonegardensmainsign", 1.333], ["boonenativegardensparking", 0.8], ["bathroom-gardens", 1.333]]) },
+      { cont: true, items: bRow([["outdoor-banner-mockup-set-2", 1.5]]) },
+      { cont: true, items: bRow([["boonegardensinformationalsign1", 0.8], ["smallsign", 0.667]]) },
+      { title: "Seed Packets", desc: "A series of native-seed packets for the garden shop. The species name leads; the color band follows the flower, and the back carries care notes and a botanical illustration.",
         items: bRow([["seedpackets", 1.333], ["seedpackets2", 1.333]]) },
-      { title: "Print", sub: "& Merch", desc: "Business cards, a membership mailer built on the colour grid, and the mark on shirts and hats for staff and the gift shop.",
+      { title: "Print", sub: "& Merch", inline: true, desc: "Business cards, a membership mailer built on the color grid, and the mark on shirts and hats for staff and the gift shop.",
         items: bRow([["business-cards", 1.41], ["mailer", 1.596]]) },
       { cont: true, items: bRow([["boonegardensshirtnew", 1], ["boonegardenshat", 1]]) },
-      { title: "Digital", sub: "Web & Social", desc: "A homepage that opens on the colour grid, and social templates for plant sales and events.",
+      { title: "Digital", sub: "Applications", inline: true, desc: "A homepage that opens on the color grid, and social templates for plant sales and events.",
         items: bRow([["webmock", 1.5], ["socialmediamockup", 1.5]]) },
     ],
   },
@@ -209,14 +213,14 @@ window.PROJECTS = [
     category: "Rebrand / Identity",
     year: "2026",
     role: "Logo Redesign, Brand System",
-    client: "PBC Design + Build, via Maxwell Design Co.",
+    client: "PBC Design + Build, with Maxwell Design Co.",
     tools: "Illustrator, Figma",
     cover: `${IMG}pbc/brand/logo-horizontal.svg`, coverBlock: "#FFFFFF", coverW: "64%", coverAnim: "build",   // vector logo; builds itself up
     thumb: `${IMG}pbc/cover.jpg`,
     lead:
       "A rebrand for a residential design-build firm. The new mark is built like their houses: solid, dimensional and precise.",
     challenge:
-      "PBC's old mark was a thin, generic wordmark that didn't reflect the quality of their craftsmanship or stand out among local builders.",
+      "PBC had grown past its original wordmark. As the company took on larger projects, it needed a mark with the presence to match the quality of its craftsmanship and to stand out among local builders.",
     approach:
       "I started with sketches and three moodboard directions, refined toward a dimensional 'room' monogram paired with a confident grotesk, and built style tiles that carry the system across LinkedIn, real-estate marketing and print.",
     groups: [
@@ -226,7 +230,7 @@ window.PROJECTS = [
         items: [{ src: `${IMG}pbc/logo-type-tests.jpg`, size: "full" }] },
       { title: "Moodboards", caption: true, desc: "Three visual directions for where the brand could go.",
         items: g("pbc", ["moodboard-1", "moodboard-2", "moodboard-3"], "third") },
-      { title: "Style Tiles", sub: "Proposed directions", desc: "The two style tiles PBC chose between, each setting colour, type, imagery and a website direction for the new mark.",
+      { title: "Style Tiles", sub: "Proposed directions", desc: "The two style tiles PBC chose between, each setting color, type, imagery and a website direction for the new mark.",
         items: g("pbc", ["style-tile-2"], "full") },
       { cont: true, items: g("pbc", ["style-tile-1"], "full") },
       { title: "Social Applications", desc: "Instagram posts for @pbcofwilmington, where the box mark crops each photo, and four LinkedIn company-page banners shown on desktop, tablet and phone.",
@@ -250,10 +254,13 @@ window.PROJECTS = [
     category: "Rebrand / Brand Identity",
     year: "2026",
     role: "Rebrand",
-    client: "Living Ink (concept)",
+    client: "Living Ink (Concept)",
     tools: "Illustrator, Photoshop, Figma",
-    cover: `${IMG}living-ink/brand/logo-icon.svg`, coverBlock: "#D3FD1F", coverW: "26%",   // icon on a Toxic green block
-    thumb: `${IMG}living-ink/cardstyle5.jpg`,
+    cover: `${IMG}living-ink/mock-bucket-white.jpg`,
+    // the tall ink bucket slides in across the table onto Toxic green (cutout with its own contact shadow)
+    coverSlide: { label: "the white Living Ink bucket sliding across a neon green surface", bg: "#D3FD1F",
+      src: `${IMG}living-ink/cover-bucket-v2.png`, cx: 60.4 },
+    thumb: `${IMG}living-ink/tile-bucket.jpg`,
     lead:
       "A rebrand for Living Ink, a biotechnology company that turns algae waste into carbon-negative, biodegradable black pigments and printing inks, with an identity that feels scientific, industrial and forward-thinking.",
     challenge:
@@ -270,8 +277,8 @@ window.PROJECTS = [
           start: 50, bg: "#F7F7FF", ratio: "3 / 2",
         } },
         ...vec("living-ink/brand", ["logo-wordmark"], "third", { bg: "light", panel: true, w: 70 }), ...vec("living-ink/brand", ["typography"], "full", { kind: "type" }), { size: "full", swatches: [{ name: "Carbon", hex: "#231F20" }, { name: "Toxic", hex: "#D3FD1F" }, { name: "Algae", hex: "#C2F970" }, { name: "Moss", hex: "#B6EA67" }, { name: "Stone", hex: "#66717E" }, { name: "Dust", hex: "#D9D9D9" }, { name: "Powder", hex: "#F7F7FF" }, { name: "White", hex: "#FFFFFF" }] }, ...vec("living-ink/brand", ["pattern-1"], "third", { bg: "dark" }), ...vec("living-ink/brand", ["pattern-2"], "third", { bg: "light" }), ...svg("living-ink/brand", ["pattern-3"], "third")] },
-      { title: "In Use", sub: "Collateral & packaging", desc: "A promotional package and screen-printing ink buckets. Thin strokes drawn from the icon add texture and movement, while the Algae and Toxic greens are used sparingly as accents for energy and emphasis.", items: g("living-ink", ["mock-stationery", "mock-business-cards", "mock-bucket-white", "mock-bucket-black"], "half") },
-      { title: "Digital", sub: "Social & web", desc: "Social posts and a light and dark website. Roobert Semibold headlines and Inter body copy keep the hierarchy clear, while JetBrains Mono gives technical details and captions a precise, scientific voice.", items: [...g("living-ink", ["mock-social-media"], "full"), ...g("living-ink", ["webmock1"], "full")] },
+      { title: "In Use", desc: "A promotional package and screen-printing ink buckets. Thin strokes drawn from the icon add texture and movement, while the Algae and Toxic greens are used sparingly as accents for energy and emphasis.", items: g("living-ink", ["mock-stationery", "mock-business-cards", "mock-bucket-white", "mock-bucket-black"], "half") },
+      { title: "Digital Applications", desc: "Social posts and a light and dark website. Roobert Semibold headlines and Inter body copy keep the hierarchy clear, while JetBrains Mono gives technical details and captions a precise, scientific voice.", items: [...g("living-ink", ["mock-social-media"], "full"), ...g("living-ink", ["webmock1"], "full")] },
     ],
   },
   {
@@ -325,8 +332,8 @@ window.LOGO_IMG = `${FR}logo.png`;
 const TILES = {
   "the-collective-issue-x": { tag: "Editorial", img: `${FR}tile-collective.jpg`, bg: "#c8221f" },
   "app-state-football":     { tag: "Sports",    img: `${FR}tile-app-state.jpg`, bg: "#f2b632" },
-  "living-ink":             { tag: "Branding",  img: `${FR}tile-living-ink.png`, bg: "#d7f75b" },
-  "nike-mind":              { tag: "Packaging", img: `${FR}tile-nike-mind.jpg`, bg: "#ffffff" },
+  "living-ink":             { tag: "Branding",  img: `${IMG}living-ink/tile-bucket.jpg`, bg: "#D3FD1F" },
+  "nike-mind":              { tag: "Packaging", img: `${FR}tile-nike-mind-v2.jpg`, bg: "#ffffff" },
   "pbc-design-build":       { tag: "Rebrand",   img: `${IMG}pbc/cover.jpg`, bg: "#ffffff" },
   "boone-native-gardens":   { tag: "Branding",  img: `${IMG}boone-gardens/tile.jpg`, bg: "#d46142" },
 };
@@ -348,17 +355,56 @@ window.PROJECTS.forEach((p) => { p.tile = TILES[p.slug]; p.tags = TAGS[p.slug]; 
    ---------------------------------------------------------- */
 window.PROJECTS.push(
   {
-    slug: "photography", featured: false, placeholder: true,
-    title: "Photography", short: "Photography", category: "Portrait / Sports / Product", year: "2020 — Now",
-    role: "Photographer", client: "Personal & client work", tools: "Sony, Lightroom, Photoshop",
+    slug: "photography", featured: false, order: 4, icon: "camera",
+    title: "Photography", short: "Photography", category: "Sports / Portrait / Conceptual", year: "2024 — Now",
+    role: "Photographer", client: "Personal & client work", tools: "Sony A7IV, Lightroom, Photoshop",
     tags: ["Photography"], tile: { tag: "Photography", bg: "#2b2b2b" },
-    lead: "A running collection of portrait, sports and product photography, shot with the final layout already in mind.",
-    challenge: "Placeholder: describe what you set out to capture and who it was for.",
-    approach: "Placeholder: describe your lighting, editing and the look you go for.",
-    groups: [],
+    cover: `${IMG}photography/solitude/bus1.jpg`,
+    lead: "Sports, portrait and conceptual series, each one shot as a set rather than a single frame.",
+    challenge: "Each series has to hold together as a set, with one look carried from the first frame to the last.",
+    approach: "I plan the series before shooting, then edit every frame to the same light, color and contrast.",
+    // page head in the same format as Cover Art (title, write-up, details bar); one section per series
+    head: { title: "Photography" },
+    groups: [
+      { title: "App State vs. JMU", desc: "Courtside coverage of App State basketball against JMU.", masonry: 3, joined: true,
+        items: ["slide2", "slide3", "slide4", "slide5", "slide6", "slide7", "slide8", "slide9", "slide10"].map((f) => ({ src: `${IMG}photography/app-state-jmu/${f}.jpg`, size: "m", ar: 1.2571 })) },
+      // rows of whole photos (width / height as flex), each row filling the width
+      { title: "Running Out of Luck", framed: true, desc: "A runaway bride trying to get away from the typical American dream.",
+        items: phRow("running-out-of-luck", [["jdd05259", 0.6667], ["jdd05301", 0.6667]]) },   // the two favourites, big
+      { title: "Running Out of Luck", framed: true, cont: true, items: phRow("running-out-of-luck", [["jdd05081", 1.5], ["jdd05319", 1.5], ["testbillboard", 0.6667]]) },
+      { title: "Solitude", framed: true, desc: "The peace of being with yourself.",
+        items: phRow("solitude", [["bus1", 1.5], ["light", 0.6667], ["tree", 1.5]]) },
+      { title: "Solitude", framed: true, cont: true, items: phRow("solitude", [["basketball1", 1.5], ["bridge", 1.5], ["lake", 1.5]]) },
+      { title: "Solitude", framed: true, cont: true, items: phRow("solitude", [["hill", 1.5], ["spraypaint", 1.5]]) },
+      // in story order: the empty room, the side portrait, shoes on, playing in front of the net, looking at the camera
+      { title: "Untitled Series", framed: true, desc: "A black-and-white portrait study of myself.",
+        items: phRow("untitled", [["absent", 1.5], ["artificial", 0.6667], ["window", 0.6667]]) },
+      { title: "Untitled Series", framed: true, cont: true, items: phRow("untitled", [["environmental", 1.601], ["classic", 1.601]]) },
+    ],
   },
   {
-    slug: "cover-art", featured: false,
+    // the logo archive: images to come (the "Logo Archive" folder is empty for now)
+    slug: "logo-archive", featured: false, order: 3, icon: "pen",
+    title: "Logo Archive", short: "Logo Archive", category: "Logos / Marks", year: "2020 — Now",
+    role: "Logo Design", client: "Various", tools: "Illustrator",
+    tags: ["Branding"], tile: { tag: "Logos", bg: "#e8e8e8" },
+    lead: "A collection of logos and marks.", challenge: "", approach: "",
+    head: { title: "Logo Archive", desc: "A collection of logos and marks for teams, events, brands and artists." },
+    // squared, each mark scaled to about the same size on its own background; ordered so no two
+    // tiles of the same color sit side by side or one above the other (5 across)
+    groups: [
+      { title: "Logos", noHead: true, items: [
+        ["frank-ocean", "Frank Ocean Pyramids Icons · 2025"], ["apptv-10-years", "App TV 10 Years · 2024"], ["buenos-dias", "Buenos Días Boone, App TV · 2024"], ["kill-the-chosen", "Kill the Chosen · 2024"], ["fear-none", "Fear None · 2024"],
+        ["agame", "A Game, App TV · 2024"], ["cheerwine", "Cheerwine Festival · 2023"], ["wasted", "Wasted · 2025"], ["live-at-rfg", "Live at RFG · 2024"], ["command", "Command · 2023"],
+        ["fleet-feet-shoe", "Fleet Feet Shoe Sticker · 2024"], ["chapelboro", "Chapelboro · 2024"], ["mountaineer-next", "Mountaineer Next · 2025"], ["painted-paws", "Painted Paws · 2024"], ["wicked", "Wicked Record Label · 2022"],
+        ["get-bakin", "Get Bakin', App TV · 2024"], ["apptv-10th", "App TV 10th Anniversary · 2024"], ["999", "999 Retro Logo · 2022"], ["rooted", "Rooted · 2023"], ["pro-skills-charlotte", "Pro Skills Basketball Charlotte · 2025"],
+        ["higher-power", "Higher Power Farms · 2024"], ["pape-crew", "Pape Crew Associated · 2024"], ["rdg2", "Real Deal Geeker 2 · 2024"], ["born-to-run", "Born to Run, Fleet Feet Sticker · 2024"], ["hawks", "Holly Springs Hawks Baseball · 2023"],
+        ["pro-skills-tag", "Pro Skills Basketball Tag · 2025"], ["cardinals-mark", "Cardinal's Mark · 2023"], ["el-diablo", "El Diablo · 2022"], ["shell-yeah", "Shell Yeah · 2022"], ["girls-growing-up", "Girls Growing Up · 2023"],
+      ].map(([f, cap]) => ({ src: `${IMG}logo-archive/${f}${f === "wasted" || f === "pro-skills-charlotte" ? "-v2" : ""}.jpg`, size: "fifth", cap })) },
+    ],
+  },
+  {
+    slug: "cover-art", featured: false, order: 2, icon: "record",
     title: "Cover Art", short: "Cover Art", category: "Music / Visual Identity", year: "2023 — Now",
     role: "Designer", client: "Independent artists", tools: "Photoshop, Illustrator, After Effects",
     tags: ["Music"], tile: { tag: "Music", bg: "#4b2bd6" },
@@ -367,10 +413,10 @@ window.PROJECTS.push(
     challenge: "Every release has a few seconds in a scrolling feed to say what it sounds like, at the size of a thumbnail.",
     approach: "I start from the music: the mood, the artist and the title. Then I build one strong image around it, from photo collage and texture to type-led layouts, and test that it still reads small.",
     // page head in the same format as a single book (title, write-up, details bar); no overview block
-    head: { title: "Cover Art", sub: "and posters", desc: "Single, EP and album artwork, where the sound of a record sets the look before anything is designed. Covers and posters, still and in motion, arranged from white through the colour wheel to black." },
+    head: { title: "Cover Art", sub: "and posters", desc: "Single, EP and album artwork, where the sound of a record sets the look before anything is designed. Covers and posters, still and in motion." },
     groups: [
       { title: "Covers", sub: "and posters", noHead: true, masonry: true,
-        // [cover number, height / width], in colour order: white, red, orange, yellow, green, blue,
+        // [cover number, height / width], in color order: white, red, orange, yellow, green, blue,
         // purple, black. Reorder here to rearrange the wall.
         // "m3" = motion cover 3 (assets/video/cover-art/motion-3.mp4), plays on its own.
         // A third value "pair" keeps that cover beside the one before it (cover, then its tracklist).
@@ -393,8 +439,8 @@ window.PROJECTS.push(
     ],
   },
   {
-    slug: "undergrad-work", featured: false,
-    title: "Books", short: "Books", category: "Book Design / Editorial", year: "2026",
+    slug: "undergrad-work", featured: false, order: 1, icon: "book",
+    title: "Books", short: "Books", category: "Book Design / Editorial", year: "2026 — Now",
     role: "Book Design", client: "Appalachian State University", tools: "InDesign, Photoshop, Illustrator",
     tags: ["Editorial"], tile: { tag: "Books", bg: "#1f5c8f" },
     cover: `${IMG}books/sources-may-vary/front.jpg`,
@@ -468,7 +514,7 @@ window.PROJECTS.push(
         slug: "open-this-wall", title: "Open This Wall", sub: "A risograph zine",
         meta: [["Genre", "Zine"], ["Format", "Saddle stitch, 4.25 × 5.5 in"], ["Printing", "Risograph"], ["Pages", "20"]],
         desc: "I based the zine on <em>open this wall</em> by Berlioz, pulling repeated phrases from his music that resonated with me and pairing them with emotionally charged colors taken from his album art. From there, I developed thumbnails and thought out how I would incorporate my own photography to capture personal, introspective moments that reflect these emotions and experiences.",
-        // cut from flat scans of the printed zine: front, inside cover and intro, one spread per ink colour in the
+        // cut from flat scans of the printed zine: front, inside cover and intro, one spread per ink color in the
         // story order of the thumbnails (and the all-pages photo), back
         pages: ["front", "info-l", "info-r",
           ...["red", "blue", "yellow", "green", "pink", "orange", "lightblue", "purple"].flatMap((c) => [`${c}-l`, `${c}-r`]),

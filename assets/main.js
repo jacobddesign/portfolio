@@ -218,19 +218,25 @@
      ========================================================== */
   const allWrap = $("#all-projects");
   if (allWrap) {
-    const featured = P.filter((p) => p.featured), more = P.filter((p) => !p.featured);
+    const featured = P.filter((p) => p.featured), more = P.filter((p) => !p.featured).sort((x, y) => (x.order || 99) - (y.order || 99));
     const tags = [...new Set(P.flatMap((p) => p.tags || []))];
     $("#filters").innerHTML = ["All", ...tags].map((t, i) =>
       `<button class="chip" data-filter="${t}" aria-pressed="${i === 0}">${t}<sup>${t === "All" ? P.length : P.filter((p) => (p.tags || []).includes(t)).length}</sup></button>`).join("");
     $("#featured-grid").innerHTML = featured.map(tileHTML).join("");
+    // white line icons for the More Work rows (24px grid, drawn with currentColor)
+    const ICONS = {
+      book: `<svg viewBox="0 0 24 24"><path d="M3 5.5c2.6-1.3 5.6-1.3 9 .8 3.4-2.1 6.4-2.1 9-.8v13c-2.6-1.3-5.6-1.3-9 .8-3.4-2.1-6.4-2.1-9-.8z"/><path d="M12 6.3v13"/></svg>`,
+      pen: `<svg viewBox="0 0 24 24"><path d="M12 3 5.5 11.5 8 20h8l2.5-8.5z"/><path d="M12 3v7.5"/><circle cx="12" cy="12.2" r="1.7"/><path d="M8 20h8"/></svg>`,
+      record: `<svg viewBox="0 0 24 24"><rect x="3.4" y="4.8" width="14.4" height="14.4" rx="1"/><path d="M17.8 6.3A7.2 7.2 0 0 1 17.8 17.7"/><path d="M17.8 9.4A3.3 3.3 0 0 1 17.8 14.6"/></svg>`,
+      camera: `<svg viewBox="0 0 24 24"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h3l1.6-2.2h5.8L16.5 7h3A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.6"/></svg>`,
+    };
     $("#more-list").innerHTML = more.map((p, i) => `
       <li class="row reveal" data-tags="${(p.tags || []).join("|")}">
         <a href="project.html?p=${p.slug}" data-cursor="OPEN">
-          <span class="num">(${pad(featured.length + i + 1)})</span>
           <span class="t">${p.title}</span>
           <span class="c">${p.category}</span>
           <span class="y">${p.year}</span>
-          <span class="swatch" style="--tile:${p.tile.bg}"></span>
+          ${p.icon ? `<span class="ico" aria-hidden="true">${ICONS[p.icon]}</span>` : `<span class="swatch" style="--tile:${p.tile.bg}"></span>`}
         </a>
       </li>`).join("");
 
@@ -244,6 +250,24 @@
       // keep the 2-up grid even: stretch a lone last tile
       const vis = $$("#featured-grid .tile:not([hidden])");
       vis.forEach((el, i) => el.classList.toggle("wide", vis.length % 2 === 1 && i === vis.length - 1));
+      // the wide tile shows the whole artwork: fill the sides with the color at the image's own edges
+      $$("#featured-grid .tile.wide img").forEach((img) => {
+        const paint = () => {
+          if (img.dataset.edge) { img.parentElement.style.background = img.dataset.edge; return; }
+          try {
+            const c = document.createElement("canvas"); c.width = 2; c.height = 32;
+            const x = c.getContext("2d", { willReadFrequently: true });
+            x.drawImage(img, 0, 0, 4, img.naturalHeight, 0, 0, 1, 32);
+            x.drawImage(img, img.naturalWidth - 4, 0, 4, img.naturalHeight, 1, 0, 1, 32);
+            const px = x.getImageData(0, 0, 2, 32).data; let r = 0, g = 0, b = 0;
+            for (let k = 0; k < px.length; k += 4) { r += px[k]; g += px[k + 1]; b += px[k + 2]; }
+            const n = px.length / 4; img.dataset.edge = `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})`;
+            img.parentElement.style.background = img.dataset.edge;
+          } catch (e) { /* keep the tile color */ }
+        };
+        img.complete && img.naturalWidth ? paint() : img.addEventListener("load", paint, { once: true });
+      });
+      $$("#featured-grid .tile:not(.wide)").forEach((el) => { el.style.background = ""; });
     };
     $$("[data-filter]").forEach((b) => b.addEventListener("click", () => apply(b.dataset.filter)));
     apply("All");
@@ -415,9 +439,11 @@
   if (proj) {
     const slug = new URLSearchParams(location.search).get("p") || P[0].slug;
     const idx = Math.max(0, P.findIndex((p) => p.slug === slug));
-    const p = P[idx], next = P[(idx + 1) % P.length];
+    // Next Project follows the Projects page: featured first, then More Work in its own order
+    const ORD = [...P.filter((q) => q.featured), ...P.filter((q) => !q.featured).sort((x, y) => (x.order || 99) - (y.order || 99))];
+    const p = P[idx], next = ORD[(ORD.indexOf(p) + 1) % ORD.length];
     document.title = `${p.title} — Jacob Diebler`;
-    // images only (colour swatches are not images, so they are skipped in the viewer)
+    // images only (color swatches are not images, so they are skipped in the viewer)
     const all = p.groups.flatMap((gr) => [...(gr.carousel || []), ...gr.items.filter((it) => !it.fold && !it.laser && !it.swatches && !it.vector && !it.compare && !it.insta && !it.igwall && !it.tweets && !it.li)]);
     // two images on top of each other, split by a line you can drag (before / after)
     const compareHTML = (it) => {
@@ -756,7 +782,7 @@
         <header class="b-head">
           <h2 class="split">${p.head.title}${p.head.sub ? `<span class="sub">${p.head.sub}</span>` : ""}</h2>
           <div class="b-meta reveal">${[["Client", p.client], ["Role", p.role], ["Year", p.year], ["Tools", p.tools]].map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join("")}</div>
-          <p class="b-desc reveal">${p.head.desc}</p>
+          ${p.head.desc ? `<p class="b-desc reveal">${p.head.desc}</p>` : ""}
         </header>
       </section>` : `
       <section class="p-overview">
@@ -781,8 +807,12 @@
                 return `<i class="ps" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--fx:${fx};--fy:${fy};--d:${k}"><img src="${p.coverSlices.src}" alt="" style="width:${(1e4 / w).toFixed(3)}%;height:${(1e4 / h).toFixed(3)}%;left:${(-100 * x / w).toFixed(3)}%;top:${(-100 * y / h).toFixed(3)}%"></i>`;
               }).join("")}</div>
             </div>`
+          : p.coverSlide
+          ? `<div class="p-cover p-slide reveal" role="img" aria-label="${p.title}: ${p.coverSlide.label}" style="--pbg:${p.coverSlide.bg};--cx:${p.coverSlide.cx}%">
+              <img src="${p.coverSlide.src}" alt="">
+            </div>`
           : p.coverPieces
-          ? `<div class="p-cover p-assemble reveal" role="img" aria-label="${p.title}: ${p.coverPieces.label}">
+          ? `<div class="p-cover p-assemble reveal" role="img" aria-label="${p.title}: ${p.coverPieces.label}"${p.coverPieces.bg ? ` style="--pbg:${p.coverPieces.bg}"` : ""}>
               <img src="${p.coverPieces.plate}" alt="">${p.coverPieces.pieces.map((pc, k) => `
               <img class="pc" src="${pc.src}" alt="" style="--w:${pc.wiggle || 0}deg;--o:${pc.origin};--d:${k}">`).join("")}
             </div>`
@@ -801,15 +831,15 @@
         </div>
       </section>`}
       ${p.groups.map((gr) => `
-        <section class="gallery-group${gr.caption ? " g-captioned" : ""}${gr.small ? " g-small" : ""}${gr.cont ? " g-cont" : ""}">
+        <section class="gallery-group${gr.framed ? " g-framed" : ""}${gr.caption ? " g-captioned" : ""}${gr.small ? " g-small" : ""}${gr.cont ? " g-cont" : ""}">
           ${gr.caption || gr.noHead || gr.cont ? "" : `<header class="g-head">
-            <h2 class="split">${gr.title}${gr.sub ? `<span class="sub">${gr.sub}</span>` : ""}</h2>
+            <h2 class="split${gr.inline ? " h-inline" : ""}">${gr.title}${gr.inline && gr.sub ? " " : ""}${gr.sub ? `<span class="sub">${gr.sub}</span>` : ""}</h2>
             ${gr.desc ? `<p class="reveal">${gr.desc}</p>` : ""}
           </header>`}
           ${gr.carousel ? carouselHTML(gr.carousel) : ""}
-          <div class="gallery${gr.masonry ? " masonry" : ""}${+gr.masonry > 1 ? `" data-cols="${gr.masonry}` : ""}${gr.seamless ? " seamless" : ""}">
+          <div class="gallery${gr.masonry ? " masonry" : ""}${gr.joined ? " joined" : ""}${+gr.masonry > 1 ? `" data-cols="${gr.masonry}` : ""}${gr.seamless ? " seamless" : ""}">
             ${gr.items.map((it) => it.fold ? foldHTML(it) : it.laser ? laserHTML(it) : it.tweets ? tweetsHTML(it) : it.igwall ? igWallHTML(it) : it.insta ? instaHTML(it) : it.li ? liHTML(it) : it.swatches ? swatchHTML(it) : it.compare ? compareHTML(it) : it.vector ? `<figure class="${it.size} vec${it.kind ? ` vec-${it.kind}` : ""}${it.bg ? ` bg-${it.bg}` : ""}${it.panel ? " vec-panel" : ""} reveal" data-vec="${it.vector}" style="--w:${it.w || 60}%" role="img" aria-label="${p.title}"></figure>` : it.video ? `<figure class="${it.size} motion reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}><video data-src="${it.video}" muted loop playsinline preload="none" aria-label="${p.title}, motion cover"></video></figure>`
-              : `<figure class="${it.size}${it.float ? " float" : ""} reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}${it.flex ? ` style="flex:${it.flex} 1 0"` : ""}>${it.msrc ? `<picture><source media="(max-width: 700px)" srcset="${it.msrc}">` : ""}<img src="${it.src}" alt="${p.title}" loading="lazy">${it.msrc ? "</picture>" : ""}</figure>`).join("")}
+              : `<figure class="${it.size}${it.float ? " float" : ""} reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}${it.flex ? ` style="flex:${it.flex} 1 0;aspect-ratio:${it.flex}"` : ""}>${it.msrc ? `<picture><source media="(max-width: 700px)" srcset="${it.msrc}">` : ""}<img src="${it.src}" alt="${it.cap || p.title}" loading="lazy">${it.msrc ? "</picture>" : ""}</figure>`).join("")}
           </div>
           ${gr.caption ? `<p class="g-cap reveal"><b>${gr.title}</b> <span>${gr.desc || ""}</span></p>` : ""}
         </section>`).join("")}
@@ -925,7 +955,7 @@
         if (at === 0) return (count.textContent = "Cover");
         if (at === last) return (count.textContent = "Back cover");
         const l = num(pages[2 * at - 1]), r = num(pages[2 * at]);
-        // books whose page files carry no page numbers (Open This Wall: named by ink colour) count spreads instead
+        // books whose page files carry no page numbers (Open This Wall: named by ink color) count spreads instead
         count.textContent = !pages.some((pg) => num(pg)) ? `Spread ${at} of ${last - 1}`
           : l && r ? `pp. ${+l}–${+r}` : `p. ${+(l || r) || ""}`.trim() || "Inside cover";
       };
@@ -987,7 +1017,7 @@
     });
 
     /* Masonry: items are dealt, in order, into whichever column is shortest, so the
-       colour sort still reads left to right, row by row. 4 columns, 2 on phones.
+       color sort still reads left to right, row by row. 4 columns, 2 on phones.
        An item marked data-pair (a tracklist) sits in the column right of the item before
        it (its cover). The pair waits, while the next single covers fill in, until two
        neighbouring columns are level, so its tops line up without leaving any gap. */
@@ -1021,7 +1051,7 @@
         const waiting = [];                             // pairs looking for a level spot: [unit, singles placed since]
         const tryPairs = (force) => {
           for (let w = 0; w < waiting.length; w++) {
-            const c = spot(force || waiting[w][1] >= 4);  // wait at most 4 covers, so pairs stay in their colour
+            const c = spot(force || waiting[w][1] >= 4);  // wait at most 4 covers, so pairs stay in their color
             if (c < 0) continue;
             put(waiting[w][0][0], c); put(waiting[w][0][1], c + 1);
             waiting.splice(w--, 1);
@@ -1062,7 +1092,7 @@
     });
     $$(".fold", proj).forEach(initFold);
     $$(".laser", proj).forEach(initLaser);
-    $$(".p-assemble, .p-flip, .p-slices", proj).forEach((el) => el.addEventListener("click", () => {
+    $$(".p-assemble, .p-flip, .p-slices, .p-slide", proj).forEach((el) => el.addEventListener("click", () => {
       el.classList.remove("go"); void el.offsetWidth; el.classList.add("go");
     }));
     /* Compare (before / after). An invisible range input covers the panel, so dragging,
@@ -1123,7 +1153,7 @@
       vids.forEach((v) => { near.observe(v); onScreen.observe(v); });
     }
 
-    // place brand vectors inline so CSS can recolour them for dark / light mode
+    // place brand vectors inline so CSS can recolor them for dark / light mode
     $$("[data-vec]", proj).forEach(async (el) => {
       try { el.innerHTML = (await (await fetch(el.dataset.vec)).text()).replace(/<\?xml[^>]*>/, ""); } catch (_) { return; }
       if (el.classList.contains("cover-block")) (el.dataset.anim === "build" ? buildMark : growMark)(el);
@@ -1184,6 +1214,8 @@
     }
 
     const lb = $(".lightbox"), lbImg = $("img", lb), lbCount = $("[data-lb-count]", lb);
+    const lbCap = Object.assign(document.createElement("p"), { className: "lb-cap" });
+    $(".lb-stage", lb).after(lbCap);
     let cur = 0;
     // motion covers play in the viewer too, from the same in-memory copy the wall uses
     const lbVid = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true, hidden: true });
@@ -1205,36 +1237,37 @@
         lbImg.src = it.src;
       }
       lbCount.textContent = `${pad(cur + 1)} / ${pad(all.length)}`;
+      lbCap.textContent = it.cap || ""; lbCap.hidden = !it.cap;
     };
     const open = (i) => { show(i); lb.classList.add("open"); document.body.style.overflow = "hidden"; cursor.classList.remove("big"); };
     const close = () => { lb.classList.remove("open"); document.body.style.overflow = ""; lbVid.pause(); };
     $$("figure[data-i]", proj).forEach((f) => f.addEventListener("click", () => open(+f.dataset.i)));
 
     /* ---------- Accordion panoramas: a slow drift, and drag to go anywhere ----------
-       Each strip glides sideways and turns back at either end. Dragging (mouse), swiping,
-       trackpad scrolling or arrow keys take over; the drift picks up from there after a pause.
-       Visitors who ask for reduced motion get no drift. */
+       Each strip glides sideways and turns back at either end. It stops only while it is
+       held (mouse button or finger down) and carries on the moment it is let go, from
+       wherever it was dragged, swiped or scrolled to. Reduced motion: no drift. */
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     $$(".pano", proj).forEach((pn) => {
       const SPEED = 28;                  // px per second
-      let down = false, x0 = 0, s0 = 0, pos = 0, dir = 1, idleUntil = 0, last = 0, mine = false;
-      const hold = () => { idleUntil = performance.now() + 2500; };
+      let down = false, touching = false, x0 = 0, s0 = 0, pos = 0, dir = 1, last = 0, mine = false;
       pn.addEventListener("pointerdown", (e) => {
-        hold();
-        if (e.pointerType !== "mouse") return;
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
         down = true; x0 = e.clientX; s0 = pn.scrollLeft; pn.classList.add("dragging"); pn.setPointerCapture(e.pointerId);
       });
-      pn.addEventListener("pointermove", (e) => { if (down) { pn.scrollLeft = s0 - (e.clientX - x0); hold(); } });
-      const up = () => { down = false; pn.classList.remove("dragging"); hold(); };
-      pn.addEventListener("pointerup", up); pn.addEventListener("pointercancel", up);
-      pn.addEventListener("wheel", hold, { passive: true });
-      pn.addEventListener("keydown", hold);
-      pn.addEventListener("scroll", () => { if (!mine) { pos = pn.scrollLeft; hold(); } mine = false; }, { passive: true });
+      pn.addEventListener("pointermove", (e) => { if (down) pn.scrollLeft = s0 - (e.clientX - x0); });
+      const up = () => { down = false; pn.classList.remove("dragging"); pos = pn.scrollLeft; };
+      pn.addEventListener("pointerup", up); pn.addEventListener("pointercancel", up); pn.addEventListener("lostpointercapture", up);
+      pn.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+      const lift = () => { touching = false; pos = pn.scrollLeft; };
+      pn.addEventListener("touchend", lift, { passive: true }); pn.addEventListener("touchcancel", lift, { passive: true });
+      // a scroll the drift didn't make (trackpad, keys, swipe momentum): pick up from there, no pause
+      pn.addEventListener("scroll", () => { if (!mine) pos = pn.scrollLeft; mine = false; }, { passive: true });
       if (still) return;
       const tick = (t) => {
         const dt = last ? Math.min(0.1, (t - last) / 1000) : 0; last = t;
         const max = pn.scrollWidth - pn.clientWidth;
-        if (!down && t > idleUntil && max > 0 && !document.hidden) {
+        if (!down && !touching && max > 0 && !document.hidden) {
           pos += dir * SPEED * dt;
           if (pos >= max) { pos = max; dir = -1; } else if (pos <= 0) { pos = 0; dir = 1; }
           mine = true; pn.scrollLeft = pos;

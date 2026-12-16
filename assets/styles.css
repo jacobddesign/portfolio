@@ -370,7 +370,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* More Work list */
 .more-list { list-style: none; margin: 0; padding: 0; }
 .more-list a {
-  display: grid; grid-template-columns: 70px 1.4fr 1fr 130px 44px; gap: 16px; align-items: center;
+  display: grid; grid-template-columns: 1.4fr 1fr 130px 44px; gap: 16px; align-items: center;
   padding: clamp(16px, 1.8vw, 24px) 0; border-bottom: 1px solid var(--line);
 }
 .more-list .row:first-child a { border-top: 1px solid var(--line); }
@@ -639,7 +639,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 }
 
 
-/* ---------- Live colour swatches (project galleries) ---------- */
+/* ---------- Live color swatches (project galleries) ---------- */
 .swatches { display: grid; grid-template-columns: repeat(4, 1fr); outline: 1px solid var(--line); }
 .swatches .sw {
   background: var(--c); color: #231F20; aspect-ratio: 5 / 4;
@@ -656,7 +656,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
               Carbon background (as designed) on the light site.
    bg-light = artwork originally on Powder: no background + outline on the light site,
               Powder background (as designed) on the dark site.
-   vec-type = no background on either site; colours adjusted for the dark site. */
+   vec-type = no background on either site; colors adjusted for the dark site. */
 :root { --panel-line: rgba(244, 244, 244, 0.3); }
 :root[data-theme="light"] { --panel-line: rgba(13, 13, 13, 0.25); }
 .vec { background: none !important; }
@@ -677,7 +677,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 
 /* ---------- Overview image = height of the text beside it (all projects) ----------
    The image column stretches to the overview text and crops to fill.
-   Per project: coverPos (focal point, e.g. "50% 30%"), or coverBlock (logo on a colour block). */
+   Per project: coverPos (focal point, e.g. "50% 30%"), or coverBlock (logo on a color block). */
 .p-overview { align-items: stretch; }
 .p-overview .p-cover { position: relative; min-height: 300px; }
 .p-overview .p-cover > img {
@@ -794,7 +794,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 
 /* ---------- Compare: two images split by a draggable line (Living Ink "why") ----------
    Both images fit the same way, so they stay lined up at any size. The panel is
-   always light (the artwork sits on #FAFAF7), so its colours don't follow the theme. */
+   always light (the artwork sits on #FAFAF7), so its colors don't follow the theme. */
 .compare { position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: #FAFAF7; --x: 50%; user-select: none; }
 .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
 .compare .cmp-b { clip-path: inset(0 0 0 var(--x)); }
@@ -908,7 +908,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .gallery.mockups .mk { position: relative; margin: 0; overflow: visible; display: grid; place-items: center; container-type: size; background: none; }
 .mk.half { aspect-ratio: 4 / 3.2; }
 .mk.full { aspect-ratio: 16 / 8; }
-/* uncoated stock drinks a little ink: slightly flatter, softer colour than the screen file */
+/* uncoated stock drinks a little ink: slightly flatter, softer color than the screen file */
 .gallery.mockups .mk img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; transform: none; transition: none;
   filter: saturate(.94) contrast(.96); }
 
@@ -1042,7 +1042,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .panos .pano { scrollbar-width: none; }
 .panos .pano::-webkit-scrollbar { display: none; }
 .panos .pano img { height: clamp(150px, 24vw, 340px); }
-/* print the strip onto the book's paper: its white takes the paper colour, ink multiplies over it */
+/* print the strip onto the book's paper: its white takes the paper color, ink multiplies over it */
 .pano-paper { display: inline-block; vertical-align: top; background: var(--stock, #fff); }
 .pano-paper img { mix-blend-mode: multiply; }
 
@@ -1369,7 +1369,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 /* App State's NSD cover: the gold plate and the patch layers (all the same 1350 × 1080 frame) are fitted whole and
    centred rather than cropped, so the logo keeps the same margin of gold at every screen size; any extra room is
    filled with the plate's own flat gold (#fabb22, as the browser draws the plate) */
-.p-overview .p-cover.p-assemble { background: #fabb22; }
+.p-overview .p-cover.p-assemble { background: var(--pbg, #fabb22); }
 .p-overview .p-cover.p-assemble > img { object-fit: contain; object-position: 50% 50%; }
 /* a continuation row (cont: true) belongs to the section above it: same 12px gap as inside a gallery */
 .gallery-group:has(+ .g-cont) { padding-bottom: 0; }
@@ -1410,7 +1410,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 @keyframes ps-in { from { transform: translate(calc(var(--fx) * 110cqw), calc(var(--fy) * 110cqh)); } }
 @media (prefers-reduced-motion: reduce) { .p-slices .ps { animation: none !important; } }
 
-/* an overview image shown whole on a field of colour (its own background colour), whatever the box's shape */
+/* an overview image shown whole on a field of color (its own background color), whatever the box's shape */
 .p-overview .p-cover.p-fill { background: var(--fill) !important; }
 .p-overview .p-cover.p-fill > img { object-fit: contain; }
 
@@ -1516,7 +1516,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 .li.in .li-dev { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .li .li-dev { opacity: 1; transform: none; transition: none; } }
 
-/* a stage can take a solid brand colour (item bg → --stage), with a soft light falloff so it still reads as a studio ground */
+/* a stage can take a solid brand color (item bg → --stage), with a soft light falloff so it still reads as a studio ground */
 .ig-stage[style*="--stage"], .li-stage[style*="--stage"] {
   background: radial-gradient(90% 80% at 40% 35%, rgba(255,255,255,.14), rgba(0,0,0,.08)), var(--stage); }
 .ig-stage[style*="--stage"] .ig-phone, .li-stage[style*="--stage"] .li-dev { filter: drop-shadow(0 1.2cqh 2.4cqh rgba(0,0,0,.18)); }
@@ -1527,3 +1527,59 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 /* hints that depend on the device: mouse wording by default, touch wording on phones and tablets */
 .on-touch { display: none; }
 @media (hover: none) { .on-hover { display: none; } .on-touch { display: inline; } }
+
+/* a small group of three on phones (Nike Mind research): the wide first image full width, the other two side by side */
+@media (max-width: 760px) { .g-small .gallery .fit:first-child:nth-last-child(3) { flex: 0 0 100% !important; width: 100%; } }
+
+/* seven swatches: one row of seven (two per row on phones) */
+.swatches:has(> .sw:nth-child(7):last-child) { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+@media (max-width: 760px) { .swatches:has(> .sw:nth-child(7):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .swatches > .sw:nth-child(7):last-child { grid-column: 1 / -1; aspect-ratio: 5 / 2; } }
+
+/* a lone filtered tile spans the row: show the whole artwork on its tile color instead of cropping it */
+.tile.wide { aspect-ratio: 16 / 8; }
+.tile.wide img { object-fit: contain; }
+@media (max-width: 640px) { .tile.wide { aspect-ratio: 4 / 5; } .tile.wide img { object-fit: cover; } }
+
+/* ---------- Cover: one product slides in across the table and settles (Living Ink bucket).
+   The image carries its own shadow to the left; --cx is where the bucket's centre sits in it. ---------- */
+.p-overview .p-cover.p-slide { background: var(--pbg); cursor: pointer; }
+.p-overview .p-cover.p-slide img { position: absolute; inset: auto auto 9% 50%; width: auto; height: 80%; max-height: none; object-fit: fill;
+  transform: translateX(calc(-1 * var(--cx))); }
+.p-slide.in img, .p-slide.go img { animation: ps-slide 1.3s cubic-bezier(.16, .84, .3, 1) .25s both; }
+.p-slide.go img { animation-delay: 0s; }
+@keyframes ps-slide {
+  0%   { transform: translateX(calc(-1 * var(--cx) - 160%)); }
+  100% { transform: translateX(calc(-1 * var(--cx))); }
+}
+@media (prefers-reduced-motion: reduce) { .p-slide img { animation: none !important; } }
+
+/* More Work rows: a white line icon for the kind of work, in place of the color dot */
+.more-list .ico { justify-self: end; width: 30px; height: 30px; color: var(--text, #f4f4f4); transition: transform .5s var(--ease); }
+.more-list .ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.more-list a:hover .ico { transform: scale(1.2); }
+/* a wall of slides that already have white frames: butt them together so only one white gutter shows */
+.gallery.masonry.joined { gap: 0; padding: .47%; background: #fff; }
+.gallery.masonry.joined .m-col { gap: 0; }
+/* photo series on white: a white frame and white gutters the same width as the JMU slides' own
+   (0.94% of the section's width), so every series reads like the carousel slides */
+.gallery-group.g-framed { container-type: inline-size; }
+.g-framed .gallery { background: #fff; padding: .94cqw; gap: .94cqw; }
+.g-framed .gallery.masonry .m-col { gap: .94cqw; }
+.g-framed .gallery figure { cursor: zoom-in; }
+/* a framed row that continues the one above: no black between them, one white gutter */
+.gallery-group.g-framed:has(+ .g-framed.g-cont) { padding-bottom: 0; }
+.gallery-group.g-framed.g-cont { padding-top: 0; }
+.g-framed.g-cont .gallery { padding-top: 0; }
+
+/* a two-tone heading on one line ("Wayfinding & Signage"); it stacks again on phone */
+.g-head h2.h-inline .sub { display: inline; color: inherit; }   /* one line = one tone */
+@media (max-width: 700px) { .g-head h2.h-inline .sub { display: block; color: #8a8a8a; } }
+
+/* rows of whole images: each box takes its image's own shape and the image fills it exactly,
+   so every image in a row is the same height in every browser (Safari included) */
+.gallery .fit[style*="aspect-ratio"] > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Photography: the page head already ends on a rule, so the first series doesn't draw another */
+.book-proj + .gallery-group > .g-head:first-child { border-top: 0; padding-top: 0; }
+
+/* viewer caption (Logo Archive): small, under the image */
+.lightbox .lb-cap { margin: 0; padding: 0 var(--gutter) 6px; text-align: center; font-size: 14px; color: var(--text-2, #cfcfcf); }
