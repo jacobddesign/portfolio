@@ -445,7 +445,20 @@
     // Next Project follows the Projects page: featured first, then More Work in its own order
     const ORD = [...P.filter((q) => q.featured), ...P.filter((q) => !q.featured).sort((x, y) => (x.order || 99) - (y.order || 99))];
     const p = P[idx], next = ORD[(ORD.indexOf(p) + 1) % ORD.length];
-    document.title = `${p.title} — Jacob Diebler`;
+document.title = `${p.title} — Jacob Diebler, Graphic Designer`;
+// tell search engines and link previews what this project is, and its one true address
+{
+  const url = `https://jacobdiebler.com/project.html?p=${p.slug}`;
+  const desc = `${p.title} by graphic designer Jacob Diebler. ${String(p.lead || "").replace(/<[^>]+>/g, "")}`.trim();
+  const meta = (sel, make) => document.head.querySelector(sel) || document.head.appendChild(make());
+  const set = (attr, key, val) => { const el = document.head.querySelector(`meta[${attr}="${key}"]`) || document.head.appendChild(document.createElement("meta")); el.setAttribute(attr, key); el.setAttribute("content", val); };
+  set("name", "description", desc);
+  set("property", "og:title", document.title);
+  set("property", "og:description", desc);
+  set("property", "og:url", url);
+  if (p.thumb || p.cover) set("property", "og:image", new URL(p.thumb || p.cover, location.href).href);
+  meta('link[rel="canonical"]', () => Object.assign(document.createElement("link"), { rel: "canonical" })).href = url;
+}
     // images only (color swatches are not images, so they are skipped in the viewer)
     const all = p.groups.flatMap((gr) => [...(gr.carousel || []), ...gr.items.filter((it) => !it.fold && !it.laser && !it.swatches && !it.vector && !it.compare && !it.insta && !it.igwall && !it.tweets && !it.li)]);
     // two images on top of each other, split by a line you can drag (before / after)
@@ -842,7 +855,7 @@
           ${gr.carousel ? carouselHTML(gr.carousel) : ""}
           <div class="gallery${gr.masonry ? " masonry" : ""}${gr.joined ? " joined" : ""}${+gr.masonry > 1 ? `" data-cols="${gr.masonry}` : ""}${gr.seamless ? " seamless" : ""}">
             ${gr.items.map((it) => it.fold ? foldHTML(it) : it.laser ? laserHTML(it) : it.tweets ? tweetsHTML(it) : it.igwall ? igWallHTML(it) : it.insta ? instaHTML(it) : it.li ? liHTML(it) : it.swatches ? swatchHTML(it) : it.compare ? compareHTML(it) : it.vector ? `<figure class="${it.size} vec${it.kind ? ` vec-${it.kind}` : ""}${it.bg ? ` bg-${it.bg}` : ""}${it.panel ? " vec-panel" : ""} reveal" data-vec="${it.vector}" style="--w:${it.w || 60}%" role="img" aria-label="${p.title}"></figure>` : it.video ? `<figure class="${it.size} motion reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}><video data-src="${it.video}" poster="${it.video.replace(/\.mp4$/, ".jpg")}" muted loop playsinline preload="none" aria-label="${p.title}, motion cover"></video></figure>`
-              : `<figure class="${it.size}${it.float ? " float" : ""} reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}${it.flex ? ` style="flex:${it.flex} 1 0;--f:${it.flex};aspect-ratio:${it.flex}"` : ""}>${it.msrc ? `<picture><source media="(max-width: 700px)" srcset="${it.msrc}">` : ""}<img src="${it.src}" alt="${it.cap || p.title}" loading="lazy">${it.msrc ? "</picture>" : ""}</figure>`).join("")}
+              : `<figure class="${it.size}${it.float ? " float" : ""} reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}${it.flex ? ` style="flex:${it.flex} 1 0;--f:${it.flex};aspect-ratio:${it.flex}"` : ""}>${it.msrc ? `<picture><source media="(max-width: 700px)" srcset="${it.msrc}">` : ""}<img src="${it.src}" alt="${it.cap || p.title} — design by Jacob Diebler" loading="lazy">${it.msrc ? "</picture>" : ""}</figure>`).join("")}
           </div>
           ${gr.caption ? `<p class="g-cap reveal"><b>${gr.title}</b> <span>${gr.desc || ""}</span></p>` : ""}
         </section>`).join("")}
