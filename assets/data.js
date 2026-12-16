@@ -3,9 +3,13 @@
    Gallery item sizes: full | half | third | quarter
    ========================================================== */
 const IMG = "assets/img/";
+const IG_PBC = { handle: "pbcofwilmington", verified: true, avatar: `${IMG}pbc/pbc-avatar.jpg` };   // PBC Design + Build's Instagram
 const IG_FB = { handle: "appstate_fb", avatar: `${IMG}app-state/appstate-fb-avatar.jpg` };   // App State Football's Instagram
 const VID = "assets/video/";
 const g = (dir, files, size = "third") => files.map((f) => ({ src: `${IMG}${dir}/${f}.jpg`, size }));
+// Nike Mind: one row of images all at the same height ([file, width / height])
+const bRow = (list) => list.map(([f, ar]) => ({ src: `${IMG}boone-gardens/${f}.jpg`, size: "fit", flex: ar }));
+const nikeRow = (list) => list.map(([f, ar]) => ({ src: `${IMG}nike-mind/${f}.jpg`, size: "fit", flex: ar }));
 // Transparent PNG cards that scroll in a looping carousel
 // height / width of each image, for the masonry layout
 const withAr = (items, ratios) => items.map((it, i) => ({ ...it, ar: ratios[i] }));
@@ -26,7 +30,7 @@ window.PROJECTS = [
     short: "App State Football",
     category: "Sports Graphics / Social",
     year: "2024 — 2026",
-    role: "Graphic Design Intern",
+    role: "Graphic Designer",
     client: "Appalachian State Football",
     tools: "Photoshop, Illustrator, After Effects",
     cover: `${IMG}app-state/nsd25-cover.jpg`,   // the NSD 25 chenille patch on gold
@@ -78,7 +82,7 @@ window.PROJECTS = [
       {
         title: "National Signing Day",
         sub: "2026",
-        desc: "For the '26 class I moved to a raw, stamped-and-sprayed look built around the program's highest-rated signing class ever. It ran as Instagram carousels, a teaser drop and individual graphics for every commit.",
+        desc: "For the '26 class I moved to a raw, stamped-and-sprayed look built around the highest-rated signing class in program and Sun Belt history. It ran as Instagram carousels, a teaser drop and individual graphics for every commit.",
         carousel: g("app-state", ["signing-day-26--kamauriaustin", "signing-day-26--bricewilliamson", "signing-day-26--syncereberry", "signing-day-26--cadenmuskus", "signing-day-26--scottlanddover", "signing-day-26--tylerhenderson", "signing-day-26--kamronburris", "signing-day-26--eisaevans", "signing-day-26--somadeaddy", "signing-day-26--sawyerarnold", "signing-day-26--jaydenthomas", "signing-day-26--gavinbarber", "signing-day-26--jamelhowse", "signing-day-26--natebranch"]),
         items: [
 // the three posts as they ran on @appstate_fb (caption, date and counts from the live posts)
@@ -119,45 +123,83 @@ window.PROJECTS = [
     title: "Nike Mind",
     short: "Nike Mind",
     category: "Packaging / Concept",
-    year: "2025",
+    year: "2026",
     role: "Packaging & Visual Identity",
     client: "Concept — Nike Mind",
-    tools: "Illustrator, Photoshop, Dimension",
-    cover: `${IMG}nike-mind/finalmockup.jpg`,
-    thumb: `${IMG}nike-mind/finalmockup.jpg`,
+    tools: "Illustrator, Photoshop, InDesign",
+    cover: `${IMG}nike-mind/cover.jpg`,   // box-1775 cropped in to the three boxes (used where a photo is needed)
+    // overview cover: the lid artwork on white, its rectangles sliding in from every side to make the design.
+    // each slice is [left, top, width, height] in % of the artwork, then the side it comes from
+    coverSlices: {
+      src: `${IMG}nike-mind/panel-top.jpg`, ratio: 1800 / 1325, label: "the lid artwork assembling from its panels",
+      slices: [[0, 0, 24, 100, "left"], [24, 0, 16, 100, "top"], [40, 0, 5.7, 100, "bottom"], [45.7, 0, 5.5, 100, "top"],
+               [51.2, 0, 48.8, 57.2, "right"], [51.2, 57.2, 48.8, 42.8, "bottom"]],
+    },
+    thumb: `${IMG}nike-mind/box-1775.jpg`,
     lead:
-      "A packaging concept for Nike Mind that turns the shoebox into a heat map of focus, calm and flow.",
+      "A packaging system for the Nike Mind 001: three shoeboxes that turn what happens in an athlete's head into heat maps, sensory nodes and lab data.",
     challenge:
       "Nike Mind is about the athlete's head, not just their feet. The box needed to show an invisible state of mind and still read instantly as Nike.",
     approach:
-      "I explored dot, hollow, thermal and gradient directions, then committed to shifting thermal gradients over a stark black-and-white typographic grid. The final work is a printed and assembled box, a hang tag, and a panel system that works on every face.",
+      "I started from the shoe itself: its colours, the glowing nodes on the sole and the vertical swoosh. After sketching box and ad ideas and testing four poster directions, I built three boxes around heat-map gradients and a stark black-and-white type grid, then printed, cut and assembled them by hand, with a laser-cut size tag to match.",
+    // rows of images at one height: [file, width / height]
     groups: [
-      { title: "The Final Box", sub: "Printed & assembled", desc: "The finished concept, printed, folded and photographed: three stacked boxes, a matching hang tag, and thermal gradients that wrap every edge.", items: [...g("nike-mind", ["finalbox1", "finalboxprint"], "half"), ...g("nike-mind", ["niketag", "img-1813", "img-1816"], "third")] },
-      { title: "Box Panels", sub: "Every face", desc: "Each side of the box is designed as its own composition, so the gradient and type grid read from any angle on a shelf.", items: g("nike-mind", ["top", "longside1", "shortside1", "bottom"], "quarter") },
-      { title: "Ideation", sub: "Four directions", desc: "Dot, hollow, thermal and gradient explorations, plus the color and type studies that led to the final thermal system.", items: g("nike-mind", ["dotdraft1", "hollowdraft1", "thermaldraft", "gradientdraft1", "colornikeredesign", "fontsnikeredesign"], "third") },
+      { title: "Research", sub: "Colour, type & mood", desc: "Nike Mind's own cues set the direction: the shoe's sail, grey, crimson and black, the glowing orange nodes on its sole, a vertical swoosh and heat-map gradients. A mood board of neuroscience and sports imagery set the tone.",
+        items: nikeRow([["moodboard", 1.769]]) },
+      { cont: true, items: nikeRow([["color-study", 0.647], ["type-study", 0.647]]) },
+      { cont: true, items: [{ size: "full", swatches: [{ name: "Sail", hex: "#F9F3EA" }, { name: "Smoke", hex: "#D2D5D3" }, { name: "Hyper Crimson", hex: "#EF416A" }, { name: "Node Orange", hex: "#F26A51" }, { name: "Royal", hex: "#2E3192" }, { name: "Black", hex: "#1B1B1D" }] }] },
+      { title: "Sketches", sub: "Boxes & ads", desc: "Thumbnails for the box top and sides, and a page of ad concepts, drawn before anything went digital.",
+        items: nikeRow([["sketch-box", 0.671], ["sketch-ads", 0.875]]) },
+      { title: "Ad Directions",
+        caption: true,   // a small caption under the row, part of Sketches (as Explored Patchwork on App State)
+        desc: "Four poster directions for the launch: blurred sensory nodes, a hollow swoosh, a thermal spectrum and a brain-scan gradient. Their heat-map colour carried through to the boxes.",
+        items: nikeRow([["ad-dot", 1.486], ["ad-hollow", 1.486], ["ad-thermal", 1.486], ["ad-gradient", 1.486]]) },
+      { title: "Prototyping", sub: "Print, cut, fold", desc: "The dielines printed at full size, then cut, scored and folded into working boxes to test how the artwork wraps every edge.",
+        items: nikeRow([["box-1773", 0.75], ["box-1774", 1.5]]) },
+      { cont: true, items: nikeRow([["box-1778", 0.909], ["box-1777", 0.909]]) },
+      { title: "Hang Tag", sub: "Laser-cut size label", desc: "A size tag in the style of a Nike box label (barcode, sizes and colourway) cut on a laser cutter to go with the boxes.",
+        // the label artwork engraved into brushed silver by a scanning laser, as it was cut
+        items: [{ laser: `${IMG}nike-mind/tag.jpg`, size: "fit", flex: 1.75, ar: 1050 / 600 }, ...nikeRow([["tag-1813", 0.75], ["tag-1814", 0.75], ["tag-1816", 0.75]])] },
+      // the dieline, flat as printed, folds into the finished box as the page scrolls (3D, built from the face artwork in img/nike-mind/fold)
+      { title: "The Final Design", sub: "Folded", desc: "Each face is its own composition (wordmark, NMSD monogram, size label, 001) so the box reads from any angle on a shelf. The printed dieline folds itself into the box; once it closes, drag to turn it all the way round.",
+        items: [{ size: "full", fold: `${IMG}nike-mind/fold/` }] },
+      { cont: true, items: [{ src: `${IMG}nike-mind/render.jpg`, size: "full" }] },
     ],
   },
   {
     slug: "boone-native-gardens",
     title: "Boone Native Gardens",
     short: "Boone Gardens",
-    category: "Brand Identity / Wayfinding",
-    year: "2025",
-    role: "Brand Identity, Environmental Graphics",
+    category: "Brand Applications / Wayfinding",
+    year: "2026",
+    role: "Brand Applications, Wayfinding, Packaging",
     client: "Boone Native Gardens",
-    tools: "Illustrator, InDesign, Figma",
-    cover: `${IMG}boone-gardens/webmock.jpg`,
-    thumb: `${IMG}boone-gardens/boonegardensmainsign.jpg`,
+    tools: "Illustrator, InDesign, Photoshop",
+    // the seed packets lifted onto the brand's orange; the image sits whole on an orange field
+    cover: `${IMG}boone-gardens/cover.jpg`, coverFill: "#d46142",
+
+    thumb: `${IMG}boone-gardens/tile.jpg`,
     lead:
-      "A colorful, botanical identity for a native-plant garden near downtown Boone. It runs from the parking-lot sign to the seed packet.",
+      "A rebrand pitch for a native-plant garden in Boone, NC. Nick Capelle designed the identity; I carried it into everything a visitor touches, from the roadside sign to the seed packet.",
     challenge:
-      "The garden needed a brand that was approachable for families, useful for wayfinding, and as lively as the plants. A green leaf on a brown sign would not do it.",
+      "The garden's old look didn't match its mission. The new identity had to work across wayfinding outdoors, retail, print and screens, and stay approachable for families.",
     approach:
-      "Working with Nick Capelle, I built a modular system of abstract native-flower shapes in a bright seasonal palette. It extends to signage, a directory map, merch, seed packets, social and a responsive website.",
+      "I built the applications on Nick's modular colour grid: each of the garden's areas takes a colour from the palette, so signs, packets, print and the website all speak the same language.",
     groups: [
-      { title: "Wayfinding", sub: "& Signage", desc: "From the roadside main sign to parking and trail markers, the flower-shape system makes the garden easy to find and navigate.", items: [...g("boone-gardens", ["boonegardensmainsign"], "full"), ...g("boone-gardens", ["boonenativegardensparking", "boonegardensinformationalsign1", "smallsign"], "third"), ...g("boone-gardens", ["boonegardensdirectory", "outdoor-banner-mockup-set-2"], "half")] },
-      { title: "Merch", sub: "& Print", desc: "Seed packets, shirts, hats and printed pieces carry the same bright palette, so visitors take a piece of the garden home.", items: [...g("boone-gardens", ["seedpackets", "seedpackets2"], "half"), ...g("boone-gardens", ["boonegardensshirtnew", "boonegardenshat", "bathroom-gardens"], "third")] },
-      { title: "Digital", sub: "Web & Social", desc: "A responsive website and social templates bring the modular flower grid onto screens.", items: g("boone-gardens", ["socialmediamockup", "webmock"], "half") },
+      { title: "The Brand", sub: "by Nick Capelle", small: true,
+        desc: "A bee-balm mark, two secondary flower shapes for the grid, RL Sace with Gyst for the wordmark, and a six-colour palette. Identity by Nick Capelle; everything below is my work.",
+        items: bRow([["brand-logo", 1.546], ["brand-secondary", 1.546], ["brand-type", 1.546], ["brand-palette", 1.546]]) },
+      { title: "Wayfinding", sub: "& Signage", desc: "The main gate sign, a colour-keyed directory map, and parking, restroom and plant signs. Each garden area keeps its palette colour from the map to the sign beside the bed.",
+        items: bRow([["boonegardensmainsign", 1.333]]) },
+      { cont: true, items: bRow([["boonegardensdirectory", 1.273], ["outdoor-banner-mockup-set-2", 1.5]]) },
+      { cont: true, items: bRow([["boonenativegardensparking", 0.8], ["boonegardensinformationalsign1", 0.8], ["smallsign", 0.667], ["bathroom-gardens", 1.333]]) },
+      { title: "Seed Packets", sub: "Retail", desc: "A series of native-seed packets for the garden shop. The species name leads; the colour band follows the flower, and the back carries care notes and a botanical illustration.",
+        items: bRow([["seedpackets", 1.333], ["seedpackets2", 1.333]]) },
+      { title: "Print", sub: "& Merch", desc: "Business cards, a membership mailer built on the colour grid, and the mark on shirts and hats for staff and the gift shop.",
+        items: bRow([["business-cards", 1.41], ["mailer", 1.596]]) },
+      { cont: true, items: bRow([["boonegardensshirtnew", 1], ["boonegardenshat", 1]]) },
+      { title: "Digital", sub: "Web & Social", desc: "A homepage that opens on the colour grid, and social templates for plant sales and events.",
+        items: bRow([["webmock", 1.5], ["socialmediamockup", 1.5]]) },
     ],
   },
   {
@@ -165,9 +207,9 @@ window.PROJECTS = [
     title: "PBC Design + Build",
     short: "PBC",
     category: "Rebrand / Identity",
-    year: "2025",
+    year: "2026",
     role: "Logo Redesign, Brand System",
-    client: "PBC Design + Build",
+    client: "PBC Design + Build, via Maxwell Design Co.",
     tools: "Illustrator, Figma",
     cover: `${IMG}pbc/brand/logo-horizontal.svg`, coverBlock: "#FFFFFF", coverW: "64%", coverAnim: "build",   // vector logo; builds itself up
     thumb: `${IMG}pbc/cover.jpg`,
@@ -178,9 +220,27 @@ window.PROJECTS = [
     approach:
       "I started with sketches and three moodboard directions, refined toward a dimensional 'room' monogram paired with a confident grotesk, and built style tiles that carry the system across LinkedIn, real-estate marketing and print.",
     groups: [
-      { title: "Before", sub: "/ After", desc: "PBC's original thin wordmark next to the new dimensional monogram and confident grotesk lockup.", items: g("pbc", ["original-vs-my-logo"], "full") },
-      { title: "Process", sub: "Sketches & Moodboards", desc: "Logo sketches, typeface tests and three moodboard directions that shaped where the brand could go.", items: [...g("pbc", ["logo-sketches", "logofontchoices"], "half"), ...g("pbc", ["moodboard-1", "moodboard-2", "moodboard-3"], "third")] },
-      { title: "Brand System", sub: "In use", desc: "Style tiles, real-estate marketing and a LinkedIn presence that show the system working in the real world.", items: [...g("pbc", ["style-tile-1", "style-tile-2"], "half"), ...g("pbc", ["on-the-market-1", "details-matter-10", "frame-15393"], "third")] },
+      { title: "Process", sub: "Sketches", desc: "Rough logo sketches beside their digital redraws, read in pairs: P monograms, a 4-and-P ligature, stacked forms, and the dimensional 'room' box that became the mark.",
+        items: [{ src: `${IMG}pbc/logo-sketchbook.jpg`, msrc: `${IMG}pbc/logo-sketchbook-m.jpg`, size: "full" }] },
+      { title: "Typeface Tests", caption: true, desc: "Five type pairings set with the box mark, stacked and horizontal. Ticdar with Aeonik (outlined) became the final lockup.",
+        items: [{ src: `${IMG}pbc/logo-type-tests.jpg`, size: "full" }] },
+      { title: "Moodboards", caption: true, desc: "Three visual directions for where the brand could go.",
+        items: g("pbc", ["moodboard-1", "moodboard-2", "moodboard-3"], "third") },
+      { title: "Style Tiles", sub: "Proposed directions", desc: "The two style tiles PBC chose between, each setting colour, type, imagery and a website direction for the new mark.",
+        items: g("pbc", ["style-tile-2"], "full") },
+      { cont: true, items: g("pbc", ["style-tile-1"], "full") },
+      { title: "Social Applications", desc: "Instagram posts for @pbcofwilmington, where the box mark crops each photo, and four LinkedIn company-page banners shown on desktop, tablet and phone.",
+        items: [
+          { size: "half", ...IG_PBC, title: "Now on the market.", bold: true, text: "Custom design + build in Wilmington, NC. #PBCDesignBuild #WilmingtonNC",
+            bg: "#f66c23", insta: [`${IMG}pbc/on-the-market-1.jpg`] },
+          { size: "half", ...IG_PBC, title: "Details matter.", bold: true, text: "From the cabinetry to the faucet, every finish is chosen with purpose. #DetailsMatter",
+            bg: "#54898e", insta: [`${IMG}pbc/details-matter-10.jpg`] },
+          { size: "full", bg: "#7495b6", li: { layout: "duo", web: `${IMG}pbc/li-1.jpg`, app: `${IMG}pbc/li-2.jpg` } },
+          { size: "half", bg: "#f66c23", li: { layout: "tablet", web: `${IMG}pbc/li-3.jpg` } },
+          { size: "half", bg: "#b3cbcb", li: { layout: "phone", app: `${IMG}pbc/li-4.jpg` } },
+        ] },
+      { title: "Before / After", desc: "PBC's original wordmark next to the new dimensional monogram and grotesk lockup.",
+        items: [{ src: `${IMG}pbc/logo-before.jpg`, size: "fit", flex: 1.6 }, { src: `${IMG}pbc/logo-after.jpg`, size: "fit", flex: 1.6 }] },
     ],
   },
   {
@@ -267,8 +327,8 @@ const TILES = {
   "app-state-football":     { tag: "Sports",    img: `${FR}tile-app-state.jpg`, bg: "#f2b632" },
   "living-ink":             { tag: "Branding",  img: `${FR}tile-living-ink.png`, bg: "#d7f75b" },
   "nike-mind":              { tag: "Packaging", img: `${FR}tile-nike-mind.jpg`, bg: "#ffffff" },
-  "boone-native-gardens":   { tag: "Branding",  img: `${IMG}boone-gardens/boonegardensmainsign.jpg`, bg: "#3d6b47" },
   "pbc-design-build":       { tag: "Rebrand",   img: `${IMG}pbc/cover.jpg`, bg: "#ffffff" },
+  "boone-native-gardens":   { tag: "Branding",  img: `${IMG}boone-gardens/tile.jpg`, bg: "#d46142" },
 };
 // Filter tags used on the Projects page
 const TAGS = {

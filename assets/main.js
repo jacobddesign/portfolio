@@ -418,7 +418,7 @@
     const p = P[idx], next = P[(idx + 1) % P.length];
     document.title = `${p.title} — Jacob Diebler`;
     // images only (colour swatches are not images, so they are skipped in the viewer)
-    const all = p.groups.flatMap((gr) => [...(gr.carousel || []), ...gr.items.filter((it) => !it.swatches && !it.vector && !it.compare && !it.insta && !it.igwall && !it.tweets)]);
+    const all = p.groups.flatMap((gr) => [...(gr.carousel || []), ...gr.items.filter((it) => !it.fold && !it.laser && !it.swatches && !it.vector && !it.compare && !it.insta && !it.igwall && !it.tweets && !it.li)]);
     // two images on top of each other, split by a line you can drag (before / after)
     const compareHTML = (it) => {
       const c = it.compare;
@@ -450,7 +450,7 @@
                 <span class="ig-island"></span>
                 <div class="ig-status"><b>9:41</b><span class="ig-sys">${svg("wifi")}<span class="ig-batt">95</span></span></div>
                 <div class="ig-nav"><span class="ig-back"><i></i></span><span class="ig-title"><b>Posts</b><span>${it.handle}</span></span><span></span></div>
-                <div class="ig-head"><img class="ig-av" src="${it.avatar}" alt=""><b>${it.handle}</b><span class="ig-more"><i></i><i></i></span></div>
+                <div class="ig-head"><img class="ig-av" src="${it.avatar}" alt=""><b>${it.handle}</b>${it.verified ? `<svg class="ig-ver" viewBox="0 0 24 24" aria-label="Verified"><path d="M12 1.8l2.6 1.9 3.2-.2 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.2L12 22.2l-2.6-1.9-3.2.2-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.2z" fill="#0095f6"/><path d="M8 12.3l2.6 2.6L16.2 9.3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ""}<span class="ig-more"><i></i><i></i></span></div>
                 <div class="ig-media"${it.ar ? ` style="--mr:${it.ar}"` : ""}>${multi ? "" : `<img src="${it.insta[0]}" alt="" loading="lazy" draggable="false">`}</div>
                 ${multi ? `<div class="ig-dots">${it.insta.map((_, k) => `<i${k ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}
                 <div class="ig-actions">
@@ -517,13 +517,43 @@
       return `
         <figure class="${it.size || "full"} ig${multi ? " ig-multi" : " ig-single"} reveal" role="img"
           aria-label="${p.title}: ${multi ? `the ${n}-slide Instagram carousel, shown on a phone with every slide laid out in a row` : "the Instagram post, shown on a phone"}">
-          <div class="ig-stage">
+          <div class="ig-stage"${it.bg ? ` style="--stage:${it.bg}"` : ""}>
             ${igPhone(it)}
             ${multi ? `<div class="ig-strip" style="--n:${n}">${it.insta.map((src, k) =>
               `<img src="${src}" alt="Slide ${k + 1} of ${n}" loading="lazy" draggable="false">`).join("")}</div>` : ""}
           </div>
         </figure>`;
     };
+    /* LinkedIn company page on devices, up close on a grey studio ground (same as the Instagram phones).
+       web = the page header as seen in a desktop browser (laptop, tablet); app = as seen in the phone app. */
+    const liWeb = (src) => `
+      <div class="lw-bar"><i></i><i></i><i></i><span class="lw-url">linkedin.com</span></div>
+      <div class="lw-nav"><b class="li-in">in</b><span class="lw-search"></span><span class="lw-icons"><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="lw-page">
+        <div class="lw-main"><div class="lw-card lw-hero"><img src="${src}" alt="" loading="lazy" draggable="false"></div>
+          <div class="lw-card lw-txt"><b>About</b><i></i><i></i><i class="s"></i></div></div>
+        <div class="lw-side"><div class="lw-card lw-txt"><b>Pages people also viewed</b><i></i><i class="s"></i><i></i><i class="s"></i></div></div>
+      </div>`;
+    const liApp = (src) => `
+      <div class="ig-status"><b>9:41</b><span class="ig-sys">${svg("wifi")}<span class="ig-batt">95</span></span></div>
+      <div class="la-top"><span class="la-av"></span><span class="la-search">Search</span><span class="la-msg"></span></div>
+      <img class="la-hero" src="${src}" alt="" loading="lazy" draggable="false">
+      <div class="la-sec"><b>About</b><i></i><i></i><i class="s"></i></div>
+      <div class="la-sec"><b>Posts</b><i></i><i class="s"></i></div>
+      <div class="la-tabs"><i></i><i></i><i></i><i></i><i></i></div>`;
+    const liHTML = (it) => {
+      const L = it.li;
+      const lap = `<div class="li-dev li-lap"><div class="li-lid"><div class="li-scr">${liWeb(L.web)}</div></div><div class="li-base"></div></div>`;
+      const tab = `<div class="li-dev li-tab"><div class="li-scr">${liWeb(L.web)}</div></div>`;
+      const phone = `<div class="li-dev li-ph ig-phone"><div class="ig-bezel"><div class="ig-screen li-app"><span class="ig-island"></span>${liApp(L.app)}</div></div></div>`;   // same phone as the Instagram mockups
+      const body = L.layout === "duo" ? lap + phone : L.layout === "tablet" ? tab : phone;
+      const what = L.layout === "duo" ? "on a laptop and a phone" : L.layout === "tablet" ? "on a tablet" : "in the phone app";
+      return `<figure class="${it.size || "full"} li li-${L.layout} reveal" role="img" aria-label="${p.title}: the LinkedIn company page banner ${what}"><div class="li-stage"${it.bg ? ` style="--stage:${it.bg}"` : ""}>${body}</div></figure>`;
+    };
+    /* Dieline fold: the base and lid dielines, flat, fold into the finished box (built in initFold) */
+    const laserHTML = (it) => `<figure class="${it.size || "fit"} laser reveal" data-laser="${it.laser}" style="flex:${it.flex || 1} 1 0;aspect-ratio:${it.ar || 1.75}" role="img" aria-label="${p.title}: the size label being laser-engraved into silver"><canvas></canvas></figure>`;
+    const foldHTML = (it) => `<figure class="${it.size || "full"} fold reveal" data-fold="${it.fold}" role="img" aria-label="${p.title}: the dieline folding into the finished box">
+      <div class="fd-stage"><div class="fd-scene"></div><span class="fd-hint fd-drag">Drag to rotate</span></div></figure>`;
     const swatchHTML = (it) => `<div class="${it.size || "full"} swatches reveal">${it.swatches.map((c) => {
       const h = c.hex.replace("#", ""), rgb = [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16));
       const dark = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 < 140;
@@ -744,11 +774,20 @@
                 </div>
               </div>
             </div>`
+          : p.coverSlices
+          ? `<div class="p-cover p-slices reveal" role="img" aria-label="${p.title}: ${p.coverSlices.label}">
+              <div class="ps-art" style="--r:${p.coverSlices.ratio}">${p.coverSlices.slices.map(([x, y, w, h, from], k) => {
+                const [fx, fy] = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] }[from];
+                return `<i class="ps" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;--fx:${fx};--fy:${fy};--d:${k}"><img src="${p.coverSlices.src}" alt="" style="width:${(1e4 / w).toFixed(3)}%;height:${(1e4 / h).toFixed(3)}%;left:${(-100 * x / w).toFixed(3)}%;top:${(-100 * y / h).toFixed(3)}%"></i>`;
+              }).join("")}</div>
+            </div>`
           : p.coverPieces
           ? `<div class="p-cover p-assemble reveal" role="img" aria-label="${p.title}: ${p.coverPieces.label}">
               <img src="${p.coverPieces.plate}" alt="">${p.coverPieces.pieces.map((pc, k) => `
               <img class="pc" src="${pc.src}" alt="" style="--w:${pc.wiggle || 0}deg;--o:${pc.origin};--d:${k}">`).join("")}
             </div>`
+          : p.cover && p.coverFill
+          ? `<div class="p-cover p-fill reveal" style="--fill:${p.coverFill}"><img src="${p.cover}" alt="${p.title}"></div>`
           : p.cover
           ? `<div class="p-cover reveal" style="--pos:${p.coverPos || "50% 50%"}"><img src="${p.cover}" alt="${p.title}"></div>`
           : `<div class="p-cover p-placeholder reveal" style="--tile:${p.tile.bg}"><span>${p.short}</span><small>Images coming soon</small></div>`}
@@ -762,18 +801,19 @@
         </div>
       </section>`}
       ${p.groups.map((gr) => `
-        <section class="gallery-group${gr.caption ? " g-captioned" : ""}">
-          ${gr.caption || gr.noHead ? "" : `<header class="g-head">
+        <section class="gallery-group${gr.caption ? " g-captioned" : ""}${gr.small ? " g-small" : ""}${gr.cont ? " g-cont" : ""}">
+          ${gr.caption || gr.noHead || gr.cont ? "" : `<header class="g-head">
             <h2 class="split">${gr.title}${gr.sub ? `<span class="sub">${gr.sub}</span>` : ""}</h2>
             ${gr.desc ? `<p class="reveal">${gr.desc}</p>` : ""}
           </header>`}
           ${gr.carousel ? carouselHTML(gr.carousel) : ""}
           <div class="gallery${gr.masonry ? " masonry" : ""}${+gr.masonry > 1 ? `" data-cols="${gr.masonry}` : ""}${gr.seamless ? " seamless" : ""}">
-            ${gr.items.map((it) => it.tweets ? tweetsHTML(it) : it.igwall ? igWallHTML(it) : it.insta ? instaHTML(it) : it.swatches ? swatchHTML(it) : it.compare ? compareHTML(it) : it.vector ? `<figure class="${it.size} vec${it.kind ? ` vec-${it.kind}` : ""}${it.bg ? ` bg-${it.bg}` : ""}${it.panel ? " vec-panel" : ""} reveal" data-vec="${it.vector}" style="--w:${it.w || 60}%" role="img" aria-label="${p.title}"></figure>` : it.video ? `<figure class="${it.size} motion reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}><video data-src="${it.video}" muted loop playsinline preload="none" aria-label="${p.title}, motion cover"></video></figure>`
-              : `<figure class="${it.size} reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}${it.flex ? ` style="flex:${it.flex} 1 0"` : ""}><img src="${it.src}" alt="${p.title}" loading="lazy"></figure>`).join("")}
+            ${gr.items.map((it) => it.fold ? foldHTML(it) : it.laser ? laserHTML(it) : it.tweets ? tweetsHTML(it) : it.igwall ? igWallHTML(it) : it.insta ? instaHTML(it) : it.li ? liHTML(it) : it.swatches ? swatchHTML(it) : it.compare ? compareHTML(it) : it.vector ? `<figure class="${it.size} vec${it.kind ? ` vec-${it.kind}` : ""}${it.bg ? ` bg-${it.bg}` : ""}${it.panel ? " vec-panel" : ""} reveal" data-vec="${it.vector}" style="--w:${it.w || 60}%" role="img" aria-label="${p.title}"></figure>` : it.video ? `<figure class="${it.size} motion reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}><video data-src="${it.video}" muted loop playsinline preload="none" aria-label="${p.title}, motion cover"></video></figure>`
+              : `<figure class="${it.size}${it.float ? " float" : ""} reveal" data-i="${n++}"${it.pair ? " data-pair" : ""}${it.ar ? ` data-ar="${it.ar}" style="aspect-ratio:1/${it.ar}"` : ""}${it.flex ? ` style="flex:${it.flex} 1 0"` : ""}>${it.msrc ? `<picture><source media="(max-width: 700px)" srcset="${it.msrc}">` : ""}<img src="${it.src}" alt="${p.title}" loading="lazy">${it.msrc ? "</picture>" : ""}</figure>`).join("")}
           </div>
           ${gr.caption ? `<p class="g-cap reveal"><b>${gr.title}</b> <span>${gr.desc || ""}</span></p>` : ""}
         </section>`).join("")}
+
       ${openBook >= 0 ? (() => {
         // inside a book: the next book on the shelf (wraps round)
         // a book's `next` names one that isn't on the site yet: show its title, link back to the shelf
@@ -1020,7 +1060,9 @@
       });
       el.addEventListener("click", () => { el._replay = performance.now(); el.classList.remove("landed", "done"); }, true);
     });
-    $$(".p-assemble, .p-flip", proj).forEach((el) => el.addEventListener("click", () => {
+    $$(".fold", proj).forEach(initFold);
+    $$(".laser", proj).forEach(initLaser);
+    $$(".p-assemble, .p-flip, .p-slices", proj).forEach((el) => el.addEventListener("click", () => {
       el.classList.remove("go"); void el.offsetWidth; el.classList.add("go");
     }));
     /* Compare (before / after). An invisible range input covers the panel, so dragging,
@@ -1305,4 +1347,301 @@
 
   observe();
   bindCursor();
+})();
+
+/* Dieline fold. It plays once, by itself, when it comes into view, and the finished box can then be dragged
+   all the way round. It is one piece, exactly as on the printed dieline, tabs included: the bottom,
+   four walls with glue tabs on the long walls' ends, and the lid hinged to the top of the back (NMSD) wall, with
+   corner tabs on its side lips. It opens facing the viewer, printed side out (turned to lie across a wide screen),
+   and folds the way the real one does, every flap folding back away from the print: long walls, their tabs, then
+   the end walls over the tabs; the lid's side lips, their corner tabs, the far lip; then the lid closes. The
+   finished box stands up and turns to its front, and can then be dragged round like a model.
+   Sizes are the panel artwork's pixel sizes, which share one print resolution. */
+function initFold(fig) {
+  const dir = fig.dataset.fold, stage = fig.querySelector(".fd-stage"), scene = fig.querySelector(".fd-scene");
+  const B = { L: 3450, W: 2568, H: 1350 }, T = { L: 3543, W: 2607, H: 600, C: 1350 };
+  // a panel: the printed face (towards the viewer while flat), shading over it, and the plain board behind
+  const P = (cls, art, kids = "") => `<div class="fd-p ${cls}">${art ? `<i class="fd-o" data-rot="${art[1]}" style="background-image:url('${dir}${art[0]}.jpg')"></i>` : `<i class="fd-o" data-rot="0"></i>`}<i class="fd-sh"></i><i class="fd-w"></i>${kids}</div>`;
+  // front (NIKEMIND) = +y, the lid beyond the back wall (-y); as the sheet is printed, turned end for end
+  scene.innerHTML = `<div class="fd-g fd-base">${P("fd-mid", ["bottom", 180],
+      P("fd-front", ["longside1", 180], P("fd-tab fd-tl", null) + P("fd-tab fd-tr", null)) +
+      P("fd-back", ["longside2", 0], P("fd-tab fd-tl", null) + P("fd-tab fd-tr", null) +
+        P("fd-lid", ["top", 180],
+          P("fd-lleft", ["topshortside2", 0], P("fd-ltab", ["topcorner2", 0])) +
+          P("fd-lright", ["topshortside1", 0], P("fd-ltab", ["topcorner1", 0])) +
+          P("fd-lfar", ["toplongside", 0]))) +
+      P("fd-left", ["shortside2", -90]) +
+      P("fd-right", ["shortside1", 90]))}</div>`;
+  const q = (sel) => scene.querySelector(sel), qa = (sel) => [...scene.querySelectorAll(sel)], base = q(".fd-base");
+  const px = (el, o) => Object.entries(o).forEach(([k, v]) => (el.style[k] = typeof v === "number" ? `${v}px` : v));
+  // the flat piece: as wide as the base cross, as long as front wall + bottom + back wall + lid + corner tab
+  const PW = Math.max(B.L + 2 * B.H, T.L + 2 * T.H), PL = B.H + B.W + B.H + T.W + T.C, YC = (T.W + T.C) / 2;
+  let k = 1, wide = true, SH = 0;
+
+  const lay0 = () => {
+    const L = B.L * k, W = B.W * k, H = B.H * k, l = T.L * k, w = T.W * k, h = T.H * k, cT = T.C * k;
+    px(q(".fd-mid"), { width: L, height: W, left: -L / 2, top: -W / 2 });
+    px(q(".fd-front"), { width: L, height: H, left: 0, top: W, transformOrigin: "50% 0" });
+    px(q(".fd-back"), { width: L, height: H, left: 0, top: -H, transformOrigin: "50% 100%" });
+    px(q(".fd-left"), { width: H, height: W, left: -H, top: 0, transformOrigin: "100% 50%" });
+    px(q(".fd-right"), { width: H, height: W, left: L, top: 0, transformOrigin: "0 50%" });
+    // glue tabs, a hair shorter than the wall so they sit inside the end walls
+    qa(".fd-tl").forEach((t) => px(t, { width: H, height: H * 0.97, left: -H, top: H * 0.015, transformOrigin: "100% 50%" }));
+    qa(".fd-tr").forEach((t) => px(t, { width: H, height: H * 0.97, left: L, top: H * 0.015, transformOrigin: "0 50%" }));
+    px(q(".fd-lid"), { width: l, height: w, left: (L - l) / 2, top: -w, transformOrigin: "50% 100%" });
+    px(q(".fd-lleft"), { width: h, height: w, left: -h, top: 0, transformOrigin: "100% 50%" });
+    px(q(".fd-lright"), { width: h, height: w, left: l, top: 0, transformOrigin: "0 50%" });
+    px(q(".fd-lfar"), { width: l, height: h, left: 0, top: -h, transformOrigin: "50% 100%" });
+    qa(".fd-ltab").forEach((t) => px(t, { width: h * 0.97, height: cT, left: h * 0.015, top: -cT, transformOrigin: "50% 100%" }));
+    // artwork turned a quarter: the face is the panel's height wide, centred, then rotated into place
+    qa(".fd-o").forEach((f) => {
+      const r = +f.dataset.rot, pw = f.parentNode.offsetWidth, ph = f.parentNode.offsetHeight;
+      if (Math.abs(r) === 90) px(f, { width: ph, height: pw, left: (pw - ph) / 2, top: (ph - pw) / 2, transform: `rotate(${r}deg)` });
+      else px(f, { width: pw, height: ph, left: 0, top: 0, transform: r ? `rotate(${r}deg)` : "" });
+    });
+  };
+  // the stage: 16:9 (4:5 on phones), never taller than the window below the menu bar
+  const NAV = 72;
+  const lay = () => {
+    const W = fig.clientWidth, vh = innerHeight;
+    SH = Math.round(Math.min(W * (W > 760 ? 9 / 16 : 5 / 4), vh - NAV - 32));
+    stage.style.height = `${SH}px`;
+    wide = W / SH > 1.15;   // wide: the piece lies across the screen; narrow: down it, as printed
+    k = wide ? Math.min(W * 0.92 / PL, SH * 0.9 / PW) : Math.min(W * 0.9 / PW, SH * 0.92 / PL);
+    stage.style.perspective = `${Math.round(Math.max(W, SH) * 2.4)}px`;
+    lay0(); measure(); frame(last);
+  };
+
+  // timeline, in seconds-ish (it plays at RATE units a second)
+  const END = 7, ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const seg = (t, a, b) => ease(Math.min(1, Math.max(0, (t - a) / (b - a))));
+  const mix = (a, b, x) => a + (b - a) * x;
+  const sh = (el, v) => el.style.setProperty("--sh", v.toFixed(3));
+  let drag = { yaw: 0, pitch: 0 }, last = 0, sampling = false, FIT = [];
+  // the scale at each moment that keeps the whole piece in the frame, however it is turned: every frame is
+  // posed once at scale 1 and its on-screen extent measured, then the smallest fit nearby is used so the size
+  // eases rather than jumps (the finished box is also measured all the way round, for dragging)
+  const STEP = 0.1;
+  const extent = () => {
+    const sr = stage.getBoundingClientRect(), cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2;
+    let ex = 1, ey = 1;
+    qa(".fd-p").forEach((p) => {
+      const r = p.getBoundingClientRect();
+      ex = Math.max(ex, cx - r.left, r.right - cx); ey = Math.max(ey, cy - r.top, r.bottom - cy);
+    });
+    return Math.min((sr.width / 2) * 0.94 / ex, (sr.height / 2) * 0.9 / ey);
+  };
+  const measure = () => {
+    sampling = true;
+    const raw = [], saved = drag;
+    for (let t = 0; t <= END + 1e-6; t += STEP) {
+      let f = 1.7;
+      // the finished box is measured from every side, top and bottom included, since it can be turned any way
+      const yaws = t > END - 0.7 ? [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330] : [0];
+      const pitches = yaws.length > 1 ? [-180, -135, -90, -45, 0, 45, 90, 135] : [0];
+      for (const y of yaws) for (const pc of pitches) { drag = { yaw: y, pitch: pc }; frame(t); f = Math.min(f, extent()); }
+      raw.push(f);
+    }
+    drag = saved; sampling = false;
+    // smallest fit within 1.6 units, then averaged twice over 0.6: never bigger than the frame allows at any
+    // moment, and the size glides instead of stepping
+    const win = (a, r, f) => a.map((_, n) => f(a.slice(Math.max(0, n - r), n + r + 1)));
+    const avg = (v) => v.reduce((x, y) => x + y, 0) / v.length;
+    FIT = win(win(win(raw, 16, (v) => Math.min(...v)), 6, avg), 6, avg);
+  };
+  const fitAt = (t) => {
+    if (!FIT.length) return 1;
+    const x = Math.min(FIT.length - 1, Math.max(0, t / STEP)), n = Math.floor(x), m2 = Math.min(FIT.length - 1, n + 1);
+    return mix(FIT[n], FIT[m2], x - n);
+  };
+  const frame = (t) => {
+    if (!sampling) last = t;
+    const lw = 90 * seg(t, 0.5, 1.5), tb = 90 * seg(t, 1.3, 2.0), ew = 90 * seg(t, 1.8, 2.8);   // base
+    const ls = 90 * seg(t, 0.9, 1.8), lt = 90 * seg(t, 1.6, 2.3), lf = 90 * seg(t, 2.1, 2.9);   // lid lips
+    const shut = 90 * seg(t, 3.0, 4.4), up = seg(t, 3.5, 5.6), cen = seg(t, 0.8, 2.6);   // it turns while the lid closes
+    const done = sampling ? 1 : seg(t, END - 1.2, END - 0.4);
+    if (!sampling) fig.classList.toggle("fd-done", t > END - 0.6);
+    // every flap folds back, away from the print
+    q(".fd-front").style.transform = `rotateX(${-lw}deg)`;
+    q(".fd-back").style.transform = `rotateX(${lw}deg)`;
+    qa(".fd-tl").forEach((e) => (e.style.transform = `translateX(${1.5 * tb / 90}px) rotateY(${-tb}deg)`));
+    qa(".fd-tr").forEach((e) => (e.style.transform = `translateX(${-1.5 * tb / 90}px) rotateY(${tb}deg)`));
+    q(".fd-left").style.transform = `rotateY(${-ew}deg)`;
+    q(".fd-right").style.transform = `rotateY(${ew}deg)`;
+    q(".fd-lleft").style.transform = `rotateY(${-ls}deg)`;
+    q(".fd-lright").style.transform = `rotateY(${ls}deg)`;
+    qa(".fd-ltab").forEach((e) => (e.style.transform = `translateY(${1.5 * lt / 90}px) rotateX(${lt}deg)`));
+    q(".fd-lfar").style.transform = `rotateX(${lf}deg)`;
+    q(".fd-lid").style.transform = `rotateX(${shut}deg)`;
+    // light from above and to the front: the ends and lips a little darker than the faces
+    sh(q(".fd-left"), 0.2 * ew / 90); sh(q(".fd-right"), 0.12 * ew / 90); sh(q(".fd-back"), 0.08 * lw / 90);
+    sh(q(".fd-lleft"), 0.2 * ls / 90); sh(q(".fd-lright"), 0.12 * ls / 90);
+    // the box (centred on itself once folded) stands up and turns to its front; dragging turns it further
+    const H = B.H * k;
+    base.style.transform = `translate3d(0, ${mix(YC * k, 0, cen)}px, ${mix(0, H / 2, cen)}px)`;
+    const s = sampling ? 1 : fitAt(t);
+    // the camera always looks a little down on the box, so its opening never points down: while folding the
+    // box lies on its side, bottom towards the viewer, then tips back onto its bottom (bottom down, opening up)
+    // as it starts to fold the camera swings round to look into the box from the side, so the walls, tabs and
+    // lid can be seen folding; the box lies long-ways, then stands and turns to its front
+    const pitch = mix(0, -17, seg(t, 0.3, 1.6)) + mix(0, -9, up) + drag.pitch * done;   // near eye level while folding
+    const turn = mix(0, 125, seg(t, 0.3, 1.9)) * (1 - up);
+    const roll = mix(wide ? 90 : 180, 180, seg(t, 0.3, 1.6)) + mix(0, -35, up) + drag.yaw * done;
+    scene.style.transform = `scale(${s}) rotateX(${pitch}deg) rotateY(${turn}deg) rotateX(${-90 * up}deg) rotateZ(${roll}deg)`;
+  };
+  // play once when at least half of it is in view (straight to the finished box if motion is reduced)
+  const RATE = 1.45;   // timeline units a second: about five and a half seconds in all
+  let raf = 0, played = false;
+  const play = () => {
+    if (played) return; played = true;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return frame(END);
+    const t0 = performance.now() + 500;   // a moment on the flat print first
+    const tick = (now) => { const t = Math.min(END, Math.max(0, ((now - t0) / 1000) * RATE)); frame(t); if (t < END) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+  };
+  new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && play()), { threshold: 0.5 }).observe(stage);
+  // drag to turn the finished box: sideways spins it, up and down (mouse) tips it
+  let pt = null;
+  stage.addEventListener("pointerdown", (e) => {
+    if (!fig.classList.contains("fd-done")) return;
+    pt = { x: e.clientX, y: e.clientY, yaw: drag.yaw, pitch: drag.pitch, mouse: e.pointerType === "mouse" };
+    stage.setPointerCapture(e.pointerId); stage.classList.add("fd-grab");
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (!pt) return;
+    drag.yaw = pt.yaw + (e.clientX - pt.x) * 0.45;
+    if (pt.mouse) drag.pitch = pt.pitch - (e.clientY - pt.y) * 0.45;   // all the way over, underside included
+    frame(last);
+  });
+  const endDrag = () => { pt = null; stage.classList.remove("fd-grab"); };
+  stage.addEventListener("pointerup", endDrag); stage.addEventListener("pointercancel", endDrag);
+  fig._at = (t) => frame(t);   // for checking a frame by hand
+  fig._replay = () => { cancelAnimationFrame(raf); played = false; play(); };
+  addEventListener("resize", lay);
+  new ResizeObserver(lay).observe(fig.parentNode);
+  lay();
+}
+
+/* Laser engraving. The label artwork (light marks on black) is engraved into a brushed silver plate the way the
+   cutter does it: a head rasters back and forth down the plate a line at a time, skipping blank lines, and each
+   mark glows hot as it is burnt, then cools to the dark grey of engraved steel. Plays once when it comes into
+   view (straight to the finished plate if motion is reduced). */
+function initLaser(fig) {
+  const cv = fig.querySelector("canvas"), ctx = cv.getContext("2d"), img = new Image();
+  let W = 0, H = 0, metal, burnt, hot, rows = [], total = 0, t0 = 0, raf = 0, state = "wait";
+  const BAND = 0.012;   // line height, as a share of the plate's height
+  const make = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+  const build = () => {
+    const r = fig.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    W = Math.max(2, Math.round(r.width * dpr)); H = Math.max(2, Math.round(r.height * dpr));
+    cv.width = W; cv.height = H;
+    // brushed silver: a cool gradient, fine horizontal grain, a soft diagonal sheen
+    metal = make(W, H); let g = metal.getContext("2d");
+    const lg = g.createLinearGradient(0, 0, 0, H);
+    lg.addColorStop(0, "#d9dcdf"); lg.addColorStop(0.45, "#eef0f1"); lg.addColorStop(0.55, "#c6cacd"); lg.addColorStop(1, "#b6babe");
+    g.fillStyle = lg; g.fillRect(0, 0, W, H);
+    for (let n = 0; n < H * 1.6; n++) {
+      g.fillStyle = Math.random() < 0.5 ? `rgba(255,255,255,${Math.random() * 0.16})` : `rgba(60,64,70,${Math.random() * 0.1})`;
+      const y = Math.random() * H, x = Math.random() * W * 0.6 - W * 0.1;
+      g.fillRect(x, y, W * (0.3 + Math.random() * 0.8), Math.max(1, dpr * 0.6));
+    }
+    const sg = g.createLinearGradient(0, 0, W, H);
+    sg.addColorStop(0, "rgba(255,255,255,0)"); sg.addColorStop(0.42, "rgba(255,255,255,.28)"); sg.addColorStop(0.5, "rgba(255,255,255,0)");
+    g.fillStyle = sg; g.fillRect(0, 0, W, H);
+    // the artwork as a mask: its light parts are what the laser burns
+    const m = make(W, H), mg = m.getContext("2d");
+    mg.drawImage(img, 0, 0, W, H);
+    const id = mg.getImageData(0, 0, W, H), px = id.data;
+    for (let k = 0; k < px.length; k += 4) { const a = (px[k] + px[k + 1] + px[k + 2]) / 3; px[k] = px[k + 1] = px[k + 2] = 0; px[k + 3] = a > 40 ? Math.min(255, (a - 40) * 1.3) : 0; }
+    mg.putImageData(id, 0, 0);
+    const tint = (col) => { const c = make(W, H), cg = c.getContext("2d"); cg.drawImage(m, 0, 0); cg.globalCompositeOperation = "source-in"; cg.fillStyle = col; cg.fillRect(0, 0, W, H); return c; };
+    burnt = tint("#26282b"); hot = tint("#ffb45e");
+    // the lines with something to burn, and how far across each one runs
+    const bh = Math.max(1, Math.round(H * BAND)); rows = []; total = 0;
+    for (let y = 0, i = 0; y < H; y += bh, i++) {
+      let x0 = W, x1 = -1;
+      for (let yy = y; yy < Math.min(H, y + bh); yy++) for (let x = 0; x < W; x++) if (px[(yy * W + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+      if (x1 >= 0) { const dur = 0.25 + (x1 - x0) / W; rows.push({ y, h: Math.min(bh, H - y), x0, x1, ltr: rows.length % 2 === 0, start: total, dur }); total += dur; }
+    }
+  };
+  const draw = (u) => {   // u: progress through the lines, in line units
+    ctx.clearRect(0, 0, W, H); ctx.drawImage(metal, 0, 0);
+    let head = null;
+    ctx.save(); ctx.beginPath();
+    for (const r of rows) {
+      if (u >= r.start + r.dur) ctx.rect(0, r.y, W, r.h);
+      else if (u > r.start) {
+        const f = (u - r.start) / r.dur, x = r.ltr ? r.x0 + (r.x1 - r.x0) * f : r.x1 - (r.x1 - r.x0) * f;
+        ctx.rect(r.ltr ? 0 : x, r.y, r.ltr ? x : W - x, r.h); head = { x, y: r.y + r.h / 2 };
+      }
+    }
+    ctx.clip(); ctx.drawImage(burnt, 0, 0); ctx.restore();
+    // still-hot marks: the last few lines, fading as they cool
+    for (const r of rows) {
+      const age = u - r.start; if (age <= 0 || age > 6) continue;
+      const f = Math.min(1, age / r.dur), x = r.ltr ? r.x0 + (r.x1 - r.x0) * f : r.x1 - (r.x1 - r.x0) * f;
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - Math.max(0, age - r.dur) / 5) * 0.9;
+      ctx.beginPath(); ctx.rect(r.ltr ? 0 : x, r.y, r.ltr ? x : W - x, r.h); ctx.clip(); ctx.drawImage(hot, 0, 0); ctx.restore();
+    }
+    if (head) {   // the beam: a white-hot point in an orange bloom
+      const R = H * 0.07, gr = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, R);
+      gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.12, "rgba(255,214,150,.95)"); gr.addColorStop(0.4, "rgba(255,120,40,.35)"); gr.addColorStop(1, "rgba(255,90,20,0)");
+      ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = gr; ctx.fillRect(head.x - R, head.y - R, R * 2, R * 2); ctx.globalCompositeOperation = "source-over";
+    }
+  };
+  const tick = (now) => {
+    const v = Math.min(total + 6, ((now - t0) / 1000) * (total / 4.2));   // the whole plate in about 4.2s
+    draw(v); if (v < total + 6) raf = requestAnimationFrame(tick); else state = "done";
+  };
+  const start = () => {
+    if (state !== "ready") return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { draw(total + 6); state = "done"; return; }
+    state = "playing"; t0 = performance.now(); raf = requestAnimationFrame(tick);
+  };
+  let seen = false;
+  new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { seen = true; start(); } }), { threshold: 0.6 }).observe(fig);
+  img.onload = () => { build(); draw(0); state = "ready"; if (seen) start(); };
+  img.src = fig.dataset.laser;
+  new ResizeObserver(() => {
+    if (!img.complete || !W) return;
+    const r = fig.getBoundingClientRect(); if (Math.abs(r.width * Math.min(2, devicePixelRatio || 1) - W) < 2) return;
+    build(); if (state === "done") draw(total + 6); else if (state === "ready") draw(0);
+  }).observe(fig);
+  fig._replay = () => { cancelAnimationFrame(raf); state = "ready"; start(); };
+}
+
+/* Testimonials (About): a testimonial longer than the shortest one is cut to that height with a fade,
+   and opens with "Read more" or a tap on the faded text. */
+(() => {
+  const bodies = [...document.querySelectorAll(".quote .q-body")];
+  if (bodies.length < 2) return;
+  const fit = () => {
+    bodies.forEach((b) => b.classList.contains("open") || b.style.removeProperty("max-height"));
+    const plain = bodies.map((b) => { b.classList.remove("q-clip"); return b.scrollHeight; });
+    const base = Math.min(...plain);
+    bodies.forEach((b, i) => {
+      const long = plain[i] > base * 1.3;
+      let btn = b.parentElement.querySelector(".q-more");
+      if (!long) { btn && btn.remove(); return; }
+      // cut height: the shortest quote's, but never shorter than this quote's own left column, so the two sides end together
+      const side = b.parentElement.querySelector(".q-side"), sideH = side && innerWidth > 760 ? side.offsetHeight : 0;
+      const cut = Math.max(base, sideH) + parseFloat(getComputedStyle(b).fontSize) * 3;   // + a few faded lines that invite the tap
+      b.classList.add("q-clip"); b.style.setProperty("--clip", (b.classList.contains("open") ? plain[i] : cut) + "px");
+      b.dataset.full = plain[i]; b.dataset.base = cut;
+      if (!btn) {
+        btn = document.createElement("button"); btn.type = "button"; btn.className = "q-more";
+        btn.setAttribute("aria-expanded", "false"); btn.innerHTML = '<span>Read more</span><i aria-hidden="true">↓</i>';
+        b.after(btn);
+        const toggle = () => {
+          const open = !b.classList.contains("open");
+          b.classList.toggle("open", open); btn.setAttribute("aria-expanded", open);
+          btn.firstChild.textContent = open ? "Show less" : "Read more";
+          b.style.setProperty("--clip", (open ? b.dataset.full : b.dataset.base) + "px");
+        };
+        btn.addEventListener("click", toggle);
+        b.addEventListener("click", () => b.classList.contains("open") || toggle());
+      }
+    });
+  };
+  fit(); addEventListener("load", fit); let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(fit, 150); });
 })();

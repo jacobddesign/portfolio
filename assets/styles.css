@@ -1236,6 +1236,11 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 /* images sharing one row at the same height: each grows by its width / height */
 .gallery .fit { width: 0; min-width: 0; }
 @media (max-width: 760px) { .gallery .fit { flex: 1 1 100% !important; width: 100%; } }
+/* a captioned row of small images stays small on phones: two across */
+@media (max-width: 760px) { .g-captioned .gallery .fit, .g-small .gallery .fit { flex: 0 0 calc((100% - 12px) / 2) !important; width: calc((100% - 12px) / 2); } }
+/* the laser-engraved plate */
+.gallery figure.laser { background: #c9ccd0; }
+.gallery figure.laser canvas { display: block; width: 100%; height: 100%; }
 
 /* ---------- X (Twitter) posts: narrow dark cards in a row ---------- */
 .gallery figure.tw-row { background: none; overflow: visible; }
@@ -1361,3 +1366,164 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 /* the open cover turns --open toward the viewer, so the body turns the same amount the other way: the cover then
    sits at exactly the angle of the other books on the shelf */
 .shelf-stage .bk.bk-saddle { transform: rotateX(var(--rx, -8deg)) rotateY(calc(var(--ry, 32deg) - var(--open))); }
+/* App State's NSD cover: the gold plate and the patch layers (all the same 1350 × 1080 frame) are fitted whole and
+   centred rather than cropped, so the logo keeps the same margin of gold at every screen size; any extra room is
+   filled with the plate's own flat gold (#fabb22, as the browser draws the plate) */
+.p-overview .p-cover.p-assemble { background: #fabb22; }
+.p-overview .p-cover.p-assemble > img { object-fit: contain; object-position: 50% 50%; }
+/* a continuation row (cont: true) belongs to the section above it: same 12px gap as inside a gallery */
+.gallery-group:has(+ .g-cont) { padding-bottom: 0; }
+.gallery-group.g-cont { padding-top: 12px; }
+/* six swatches: one row of six (two per row on phones) instead of 4 + 2 */
+.swatches:has(> .sw:nth-child(6):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 760px) { .swatches:has(> .sw:nth-child(6):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Dieline fold (Nike Mind): CSS 3D, driven by scrolling (initFold in main.js). The figure is a tall scroll track
+   and the stage sticks in view inside it, so the figure must not clip (overflow would stop the sticking). */
+.gallery figure.fold { margin-bottom: clamp(48px, 7vw, 112px); position: relative; overflow: visible; background: none; }
+.fd-stage { position: relative; overflow: hidden; }   /* no panel: the piece sits on the page itself */
+.fd-scene { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.fd-g, .fd-p { position: absolute; transform-style: preserve-3d; }
+.fd-g { left: 0; top: 0; width: 0; height: 0; }
+.fd-p > i { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fd-o { background: #fff center / 100% 100% no-repeat; }                         /* printed side */
+.fd-sh { background: #000; opacity: var(--sh, 0); pointer-events: none; }        /* shading, over the print */
+.fd-w { background: #ecebe7; transform: rotateY(180deg); }                       /* plain board behind */
+.fd-hint { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 13px; color: #8a8a8a; letter-spacing: .02em; transition: opacity .5s; pointer-events: none; }
+.fold .fd-drag { opacity: 0; }
+.fold.fd-done .fd-drag { opacity: 1; }
+.fd-stage { touch-action: pan-y; }
+.fold.fd-done .fd-stage { cursor: grab; }
+.fold .fd-stage.fd-grab { cursor: grabbing; }
+/* the final render, last: full width, drifting slowly up and down inside its frame */
+.gallery figure.float img { transform: scale(1.06); animation: nm-float 7s ease-in-out infinite alternate; }
+@keyframes nm-float { from { transform: scale(1.06) translateY(-1.6%); } to { transform: scale(1.06) translateY(1.6%); } }
+@media (prefers-reduced-motion: reduce) { .gallery figure.float img { animation: none; } }
+
+/* Sliced cover (Nike Mind): the artwork centred on white with an even border; its rectangles slide in
+   from every side when the cover is revealed (a click replays it). Each slice shows its part of one image. */
+.p-overview .p-cover.p-slices { background: #fff; container-type: size; cursor: pointer; }
+.ps-art { --aw: min(66cqw, calc(74cqh * var(--r))); position: absolute; left: 50%; top: 50%; width: var(--aw); height: calc(var(--aw) / var(--r)); transform: translate(-50%, -50%); }
+.ps { position: absolute; overflow: hidden; }
+.p-overview .p-cover .ps img { position: absolute; max-width: none; max-height: none; object-fit: fill; }
+.p-slices.in .ps, .p-slices.go .ps { animation: ps-in 1.15s cubic-bezier(.2, .8, .25, 1) calc(.3s + var(--d) * .11s) both; }
+.p-slices.go .ps { animation-delay: calc(var(--d) * .11s); }
+@keyframes ps-in { from { transform: translate(calc(var(--fx) * 110cqw), calc(var(--fy) * 110cqh)); } }
+@media (prefers-reduced-motion: reduce) { .p-slices .ps { animation: none !important; } }
+
+/* an overview image shown whole on a field of colour (its own background colour), whatever the box's shape */
+.p-overview .p-cover.p-fill { background: var(--fill) !important; }
+.p-overview .p-cover.p-fill > img { object-fit: contain; }
+
+/* ---------- About: testimonial (quote large, attribution below) ---------- */
+.quote { margin: 0; display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(24px, 5vw, 80px); align-items: start; }
+.quote + .quote { margin-top: clamp(40px, 5vw, 72px); padding-top: clamp(40px, 5vw, 72px); border-top: 1px solid var(--line, rgba(244,244,244,.22)); }
+/* left: the opening line and who said it */
+.q-side { display: grid; gap: clamp(22px, 2.6vw, 36px); }
+.q-side footer { margin-top: 0; }
+@media (max-width: 760px) {
+  .q-side { display: contents; }
+  .quote .q-lead { order: 0; } .quote .q-body { order: 1; } .quote .q-side footer { order: 2; }
+}
+/* a long quote is cut to the shortest one's height and fades out; tap or "Read more" to open it */
+.q-body.q-clip { max-height: var(--clip); overflow: hidden; cursor: pointer; transition: max-height .6s cubic-bezier(.2, .7, .2, 1);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 5em), transparent); mask-image: linear-gradient(#000 calc(100% - 5em), transparent); }
+.q-body.q-clip.open { cursor: auto; -webkit-mask-image: none; mask-image: none; }
+.q-more { grid-column: 2; justify-self: start; margin-top: calc(-1 * clamp(24px, 5vw, 80px) + 14px); padding: 0; border: 0; background: none; color: var(--text, #f4f4f4);
+  font: inherit; font-size: clamp(15px, 1.1vw, 17px); font-weight: 600; cursor: pointer; display: inline-flex; gap: .45em; align-items: center; }
+.q-more i { display: inline-block; font-style: normal; transition: transform .3s; }
+.q-more[aria-expanded="true"] i { transform: rotate(180deg); }
+.q-more:hover { text-decoration: underline; text-underline-offset: .2em; }
+@media (max-width: 760px) { .q-more { grid-column: 1; order: 1; } }
+.q-lead { margin: 0; font-size: clamp(26px, 2.9vw, 44px); font-weight: 500; line-height: 1.12; letter-spacing: -0.035em; }
+.q-body { display: grid; gap: 1em; font-size: clamp(16px, 1.2vw, 19px); line-height: 1.5; color: var(--text-2); }
+.q-body p { margin: 0; }
+.quote footer { display: grid; gap: 4px; margin-top: .6em; font-size: clamp(15px, 1.1vw, 17px); line-height: 1.35; color: var(--text, inherit); }
+.quote footer:has(.q-av) { grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
+.quote footer .q-av { grid-row: span 2; width: clamp(48px, 4vw, 60px); aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
+.quote footer b { font-weight: 600; align-self: end; }
+.quote footer:has(.q-av) span { align-self: start; }
+.quote footer span { color: var(--text-2); }
+@media (max-width: 760px) { .quote { grid-template-columns: 1fr; gap: 20px; } }
+
+/* ---------- Instagram: verified badge ---------- */
+.ig-ver { width: 1.15em; height: 1.15em; margin-left: -.35em; flex: none; }
+
+/* ---------- LinkedIn company page on devices (liHTML) ----------
+   Devices are placed in % of the stage; everything on a screen is sized in cqw/cqh of that screen. */
+.gallery figure.li { background: none; overflow: visible; }
+.li-stage { position: relative; aspect-ratio: 16 / 9; container-type: size; overflow: hidden;
+  background: radial-gradient(90% 80% at 40% 40%, #f1f1f1, #e2e2e2); color: #191919; }
+.li-tablet .li-stage, .li-phone .li-stage { aspect-ratio: 4 / 5; }
+.gallery figure.li img { transform: none !important; transition: none; }
+.li-dev { position: absolute; }
+.li-scr { position: relative; overflow: hidden; background: #f4f2ee; container-type: size; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+/* laptop */
+.li-lap { left: -3cqw; top: 9cqh; width: 82cqw; }
+.li-lid { padding: 1.3cqw 1.3cqw 1.9cqw; border-radius: 1.6cqw 1.6cqw 0 0; background: #121212;
+  box-shadow: 0 0 0 .12cqw #4a4a4a, 1.2cqw 2.4cqw 3.2cqw rgba(0,0,0,.25); }
+.li-lap .li-scr { aspect-ratio: 16 / 10; border-radius: .3cqw; }
+.li-base { height: 1.7cqw; margin: 0 -5.5cqw; border-radius: 0 0 2.4cqw 2.4cqw / 0 0 1.7cqw 1.7cqw;
+  background: linear-gradient(#d9d9d9, #b8b8b8 55%, #8f8f8f); box-shadow: 0 1.6cqw 2.4cqw rgba(0,0,0,.22); position: relative; }
+.li-base::before { content: ""; position: absolute; left: 50%; top: 0; width: 11cqw; height: .55cqw; transform: translateX(-50%); border-radius: 0 0 .8cqw .8cqw; background: #a6a6a6; }
+/* tablet: landscape, close up, running off the right and bottom edges */
+.li-tab { left: 8cqw; top: 15cqh; width: 150cqw; padding: 2.2cqw; border-radius: 4.4cqw; background: #121212;
+  box-shadow: 0 0 0 .5cqw #cfcfcf, 0 0 0 .7cqw #9e9e9e, 2.4cqw 4cqw 6cqw rgba(0,0,0,.3); }
+.li-tab .li-scr { aspect-ratio: 4 / 3; border-radius: 1.4cqw; }
+/* phone: the Instagram mockup's phone (.ig-phone frame, island, status bar), sized here in the stage's units */
+.li-ph { --pw: calc(var(--ph) * .49); --bw: calc(var(--ph) * .0125); --bz: calc(var(--ph) * .021); --u: calc(var(--ph) * .02); }
+.li-duo .li-ph { --ph: 88cqh; --x: 70cqw; --y: 19cqh; }
+.li-phone .li-ph { --ph: 121cqh; --x: 13cqw; --y: 8cqh; }
+.li-app { container-type: size; background: #f4f2ee; }
+.li-app .ig-island { z-index: 1; }
+.li-app .ig-status { background: #fff; }
+
+/* browser page (laptop, tablet) */
+.lw-bar { height: 5.2cqh; display: flex; align-items: center; gap: .8cqw; padding: 0 1.6cqw; background: #e9e7e3; border-bottom: 1px solid #d6d3ce; }
+.lw-bar > i { width: 1.05cqw; height: 1.05cqw; border-radius: 50%; background: #ff5f57; } .lw-bar > i:nth-child(2) { background: #febc2e; } .lw-bar > i:nth-child(3) { background: #28c840; }
+.lw-url { margin: 0 auto; width: 34cqw; height: 3.2cqh; border-radius: 1.6cqh; background: #fff; display: grid; place-items: center; font-size: 1.15cqw; color: #555; }
+.lw-nav { height: 7cqh; display: flex; align-items: center; gap: 1.2cqw; padding: 0 5cqw; background: #fff; border-bottom: 1px solid #e3e0db; }
+.li-in { display: grid; place-items: center; width: 4.4cqh; height: 4.4cqh; border-radius: .5cqh; background: #0a66c2; color: #fff; font-size: 2.8cqh; font-weight: 700; letter-spacing: -.04em; }
+.lw-search { width: 20cqw; height: 4cqh; border-radius: .6cqh; background: #edf3f8; }
+.lw-icons { margin-left: auto; display: flex; gap: 2.6cqw; }
+.lw-icons i { width: 3.2cqh; height: 3.2cqh; border-radius: .6cqh; background: #c9c9c9; } .lw-icons i:last-child { border-radius: 50%; background: #b5b5b5; }
+.lw-page { display: flex; gap: 1.8cqw; padding: 3cqh 5cqw 0; align-items: start; }
+.lw-main { flex: 1; display: grid; gap: 1.6cqh; } .lw-side { width: 21cqw; }
+.lw-card { background: #fff; border-radius: .7cqw; box-shadow: 0 0 0 1px #e0ddd8; overflow: hidden; }
+.lw-hero img { display: block; width: 100%; height: auto; }
+.lw-txt { display: grid; gap: 1.3cqh; padding: 2.2cqh 1.6cqw 2.6cqh; }
+.lw-txt b { font-size: 1.45cqw; font-weight: 600; margin-bottom: .4cqh; }
+.lw-txt i { display: block; height: 1.15cqh; border-radius: .6cqh; background: #e6e3df; } .lw-txt i.s { width: 62%; }
+/* phone app */
+.la-top { height: 7cqh; display: flex; align-items: center; gap: 3cqw; padding: 0 4cqw; background: #fff; border-bottom: 1px solid #e3e0db; }
+.la-av { width: 8cqw; height: 8cqw; border-radius: 50%; background: #c8c8c8; flex: none; }
+.la-search { flex: 1; height: 8.4cqw; border-radius: 1.4cqw; background: #edf3f8; display: flex; align-items: center; padding-left: 3cqw; font-size: 3.6cqw; color: #666; }
+.la-msg { width: 6.4cqw; height: 5.4cqw; border: .55cqw solid #555; border-radius: 1cqw; flex: none; }
+.la-hero { display: block; width: 100%; height: auto; border-bottom: 1px solid #e3e0db; }
+.la-sec { display: grid; gap: 1.3cqh; margin-top: 1.2cqh; padding: 2.2cqh 5cqw 2.6cqh; background: #fff; }
+.la-sec b { font-size: 4.6cqw; font-weight: 600; margin-bottom: .3cqh; }
+.la-sec i { display: block; height: 1.1cqh; border-radius: .6cqh; background: #e6e3df; } .la-sec i.s { width: 58%; }
+.la-tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 8cqh; display: flex; justify-content: space-around; align-items: center; padding-bottom: 1.6cqh; background: #fff; border-top: 1px solid #e3e0db; }
+.la-tabs i { width: 6cqw; height: 6cqw; border-radius: 1.4cqw; background: #bdbdbd; } .la-tabs i:first-child { background: #191919; }
+@media (max-width: 700px) { .gallery figure.li.half { flex-basis: 100%; width: 100%; } }
+
+/* a captioned group straight after another captioned group: more air, so the first caption reads as its own */
+.gallery-group.g-captioned + .gallery-group.g-captioned { padding-top: clamp(36px, 4.5vw, 64px); }
+
+/* LinkedIn devices glide in from the side as the stage is revealed (laptop first, then the phone) */
+.li .li-dev { opacity: 0; transition: transform .9s cubic-bezier(.2, .7, .2, 1), opacity .6s ease; }
+.li .li-lap, .li .li-tab { transform: translateX(-7%); }
+.li .li-ph { transform: translateY(9%); transition-delay: .18s; }
+.li.in .li-dev { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .li .li-dev { opacity: 1; transform: none; transition: none; } }
+
+/* a stage can take a solid brand colour (item bg → --stage), with a soft light falloff so it still reads as a studio ground */
+.ig-stage[style*="--stage"], .li-stage[style*="--stage"] {
+  background: radial-gradient(90% 80% at 40% 35%, rgba(255,255,255,.14), rgba(0,0,0,.08)), var(--stage); }
+.ig-stage[style*="--stage"] .ig-phone, .li-stage[style*="--stage"] .li-dev { filter: drop-shadow(0 1.2cqh 2.4cqh rgba(0,0,0,.18)); }
+
+/* Testimonials: a rule under the header, like the first row of Experience and Awards */
+.g-head + .quote { border-top: 1px solid var(--line); padding-top: clamp(32px, 4vw, 56px); }
+
+/* hints that depend on the device: mouse wording by default, touch wording on phones and tablets */
+.on-touch { display: none; }
+@media (hover: none) { .on-hover { display: none; } .on-touch { display: inline; } }
