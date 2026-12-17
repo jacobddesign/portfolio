@@ -8,6 +8,13 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pad = (n) => String(n).padStart(2, "0");
 
+/* A tile image that fails to load swaps once to the project's thumbnail (kept out of inline
+   attributes so the page's security policy can forbid inline script). */
+document.addEventListener("error", (e) => {
+  const t = e.target;
+  if (t.tagName === "IMG" && t.dataset.fallback) { const f = t.dataset.fallback; delete t.dataset.fallback; t.src = f; }
+}, true);
+
   /* ---------- Shared images ---------- */
   $$("[data-logo]").forEach((a) => {
     const img = new Image();
@@ -152,7 +159,7 @@
   const tileHTML = (p, i) => `
       <a class="tile${p.tile.img ? "" : " text-only"}" href="project.html?p=${p.slug}" style="--tile:${p.tile.bg}" data-cursor="OPEN" data-tags="${(p.tags || []).join("|")}">
         ${p.tile.img
-          ? `<img src="${p.tile.img}" alt="${p.title}" loading="${i < 2 ? "eager" : "lazy"}" onerror="this.onerror=null;this.src='${p.thumb}'">`
+          ? `<img src="${p.tile.img}" alt="${p.title}" loading="${i < 2 ? "eager" : "lazy"}" data-fallback="${p.thumb}">`
           : `<span class="tile-name">${p.short}</span>`}
         <div class="veil">
           <span class="cat">${p.tile.tag}</span>
